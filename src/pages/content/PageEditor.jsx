@@ -147,6 +147,15 @@ const PageEditor = () => {
 
   useEffect(() => {
     let alive = true;
+    // `applyServerState`'s `setSelected((cur) => cur || …)` deliberately keeps
+    // the editor's current section selected across a same-page refresh (after
+    // an autosave, discard or publish). But this effect fires on every
+    // `pageKey` change too, and the router keeps ONE PageEditor instance
+    // mounted across page tabs (`content/pages/:key` is a single route) — so
+    // without resetting `selected` here, a section key that exists on both
+    // pages (e.g. a shared "Collaborate" section) stayed selected when
+    // switching tabs instead of this page's own default section.
+    setSelected(null);
     Promise.all([getPageDraft(pageKey), getLinkTargets()])
       .then(([d, t]) => {
         if (!alive) return;
@@ -677,8 +686,20 @@ const PageEditor = () => {
               )}
 
               {current.supports_list_items ? (
+                // Keyed `${current.key}-items`, NOT bare `current.key`: that
+                // collided with SectionFloaters' key below (both were literally
+                // `current.key`) whenever a section has both. React's keyed
+                // reconciler then treats the two as interchangeable siblings,
+                // and on every re-render one gets torn down and recreated —
+                // which fires its mount-time onDraftChange/onBusyChange
+                // effects, which bump parent state with a fresh object
+                // reference every time, forcing another re-render. The result
+                // was a self-sustaining "Maximum update depth exceeded" loop
+                // that also orphaned the replaced DOM node instead of removing
+                // it, so `.cs-subcard.cs-items` blocks piled up endlessly —
+                // the "endlessly scrollable" Website Pages bug.
                 <SectionListItems
-                  key={current.key}
+                  key={`${current.key}-items`}
                   editorRef={itemsEditor}
                   onDraftChange={itemsDirtyChanged}
                   onBusyChange={itemsBusyChanged}
@@ -710,7 +731,7 @@ const PageEditor = () => {
                   screen hides the control here rather than offer a toggle
                   with no visible effect. */}
               {current.key !== "hero" && <SectionFloaters
-                key={current.key}
+                key={`${current.key}-floaters`}
                 editorRef={floatersEditor}
                 onDraftChange={floatersDirtyChanged}
                 onBusyChange={floatersBusyChanged}
