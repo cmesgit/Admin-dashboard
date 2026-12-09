@@ -15,7 +15,8 @@ import { Search, Undo2, ShieldOff } from "lucide-react";
 import { getSkillStrikes, setSkillStrike } from "../api/admin";
 import ConfirmModal from "../components/ConfirmModal";
 import Toast from "../components/Toast";
-import "../css/Moderator.css";   // .mod-badge / .mod-btn / .mod-toast (lazy chunk: import it here)
+import "../css/Moderator.css";   // .mod-badge / .mod-btn (lazy chunk: import it here;
+                                 //  the toast brings its own css/Toast.css)
 import "../css/NewScreens.css";  // .ns-chips / .ns-chip / .ns-search / .ns-muted
 import "../css/SkillStrikes.css";
 
