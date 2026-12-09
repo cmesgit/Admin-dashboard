@@ -324,6 +324,16 @@ export const getSkillSessions = async (params) =>
   safe(async () => (await api.get("/skill/admin/sessions/", { params })).data,
        { sessions: [], counts: {} });
 
+/* ── Skill-dev: cancellation-policy strikes (teachers) and marks (learners) ──
+   backend skills/strikes_admin_views.py. Waive/restore only flips
+   `penalty_waived`, so it is reversible; it is NOT wrapped in safe() so the
+   screen can show the server's refusal instead of a silent no-op. */
+export const getSkillStrikes = async (params) =>
+  safe(async () => (await api.get("/skill/admin/strikes/", { params })).data,
+       { rules: null, counts: {}, people: [], records: [] });
+export const setSkillStrike = async (sessionId, action) =>
+  (await api.post(`/skill/admin/strikes/${sessionId}/`, { action })).data;
+
 /* ── Skill-dev: per-user skill context (expert status + learner sessions) ── */
 export const getUserSkillProfile = async (userId) =>
   safe(async () => (await api.get(`/skill/admin/users/${userId}/skill-profile/`)).data,

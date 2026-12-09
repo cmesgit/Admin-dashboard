@@ -60,6 +60,7 @@ const AdSubscriptions = lazy(() => import("./pages/AdSubscriptions"));
 const AgreementLetter = lazy(() => import("./pages/AgreementLetter"));
 const SkillExperts = lazy(() => import("./pages/SkillExperts"));
 const SkillSessionsAdmin = lazy(() => import("./pages/SkillSessionsAdmin"));
+const SkillStrikes = lazy(() => import("./pages/SkillStrikes"));
 const GroupSessionAttendance = lazy(() => import("./pages/GroupSessionAttendance"));
 const EnrollmentManagement = lazy(() => import("./pages/EnrollmentManagement"));
 const CounselorApprovals = lazy(() => import("./pages/CounselorApprovals"));
@@ -202,6 +203,7 @@ const App = () => {
             <Route path="counseling-sessions" element={<CounselingSessions />} />
             <Route path="skill-experts" element={<SkillExperts />} />
             <Route path="skill-sessions" element={<SkillSessionsAdmin />} />
+            <Route path="skill-strikes" element={<SkillStrikes />} />
             <Route path="group-session-attendance" element={<GroupSessionAttendance />} />
             <Route path="skill-courses" element={<SkillCourses />} />
             <Route path="skill-cms" element={<SkillCMSPanel />} />
