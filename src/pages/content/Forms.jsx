@@ -14,14 +14,21 @@
  * Forms owned by another screen link out instead of being duplicated: two
  * inboxes for one teacher application is two ways to miss it.
  *
+ * ADMISSIONS LEADS (counselling Phase 6, decision D4). "Talk to a counsellor"
+ * falls back to a lead form while no counsellor is live; those arrive here as
+ * topic=admissions. "Assign to counsellor" hands one to an approved
+ * counsellor, who is notified with the visitor's contact details.
+ *
  * ⚠ No toast library in this app — local state on a timer + components/Toast.
  */
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowUpRight, Inbox } from "lucide-react";
+import { ArrowUpRight, Inbox, UserCheck } from "lucide-react";
 import {
   getContactSubmissions, getForms, updateContactSubmission,
 } from "../../api/admin_forms";
+import { assignLeadToCounselor, getCounselorApplications } from "../../api/admin_counseling";
+import { errText } from "../../utils/errText";
 import Toast from "../../components/Toast";
 import "../../css/Forms.css";
 
@@ -48,8 +55,15 @@ export default function Forms() {
   const [open, setOpen] = useState(null);
   const [note, setNote] = useState("");
   const [toast, setToast] = useState("");
+  const [assignFor, setAssignFor] = useState(null);   // contact id
+  const [counsellors, setCounsellors] = useState(null);
+  const [pick, setPick] = useState("");
+  const [assignNote, setAssignNote] = useState("");
 
-  const say = (m) => { setToast(m); setTimeout(() => setToast(""), 2500); };
+  const [toastTone, setToastTone] = useState("success");
+  const say = (m, tone = "success") => {
+    setToast(m); setToastTone(tone); setTimeout(() => setToast(""), 2500);
+  };
 
   useEffect(() => {
     getForms().then((d) => setForms(d.results || []))
@@ -74,6 +88,25 @@ export default function Forms() {
       loadSubs();
       getForms().then((d) => setForms(d.results || [])).catch(() => {});
     } catch { say("Couldn't update that."); }
+  };
+
+  const openAssign = (row) => {
+    setAssignFor(row.id); setPick(""); setAssignNote(""); setOpen(null);
+    if (counsellors === null) {
+      getCounselorApplications("approved")
+        .then((d) => setCounsellors(d.results || []))
+        .catch(() => setCounsellors([]));
+    }
+  };
+
+  const assign = async (row) => {
+    try {
+      const r = await assignLeadToCounselor(row.id, Number(pick), assignNote);
+      say(`Sent to ${r.counselor_name} — they were notified.`);
+      setAssignFor(null);
+      loadSubs();
+      getForms().then((d) => setForms(d.results || [])).catch(() => {});
+    } catch (e) { say(errText(e), "error"); }
   };
 
   const contact = (forms || []).find((f) => f.key === "contact");
@@ -186,6 +219,40 @@ export default function Forms() {
                     <p className="fm__note-saved">Note: {s.handled_note}</p>
                   )}
 
+                  {s.counselling_lead && (
+                    <p className="fm__note-saved">
+                      <UserCheck size={13} aria-hidden="true" /> With counsellor{" "}
+                      <strong>{s.counselling_lead.counselor_name}</strong> since{" "}
+                      {when(s.counselling_lead.assigned_at)}
+                    </p>
+                  )}
+
+                  {assignFor === s.id && (
+                    <div className="fm__work">
+                      {counsellors === null ? (
+                        <span className="fm__row-meta">Loading counsellors…</span>
+                      ) : counsellors.length === 0 ? (
+                        <span className="fm__row-meta">No approved counsellors yet.</span>
+                      ) : (
+                        <select className="fm__input" value={pick} autoFocus
+                          aria-label="Counsellor" onChange={(e) => setPick(e.target.value)}>
+                          <option value="">Pick a counsellor…</option>
+                          {counsellors
+                            .filter((c) => c.id !== s.counselling_lead?.counselor_id)
+                            .map((c) => <option key={c.id} value={c.id}>{c.display_name}</option>)}
+                        </select>
+                      )}
+                      <input className="fm__input" placeholder="Note for the counsellor (optional)"
+                        value={assignNote} onChange={(e) => setAssignNote(e.target.value)} />
+                      <button className="fm__btn" disabled={!pick} onClick={() => assign(s)}>
+                        Assign and notify
+                      </button>
+                      <button className="fm__btn fm__btn--ghost" onClick={() => setAssignFor(null)}>
+                        Cancel
+                      </button>
+                    </div>
+                  )}
+
                   {open === s.id ? (
                     <div className="fm__work">
                       <input
@@ -207,13 +274,20 @@ export default function Forms() {
                       </button>
                     </div>
                   ) : (
-                    s.status !== "closed" && (
-                      <button
-                        className="fm__btn fm__btn--ghost"
-                        onClick={() => { setOpen(s.id); setNote(s.handled_note || ""); }}
-                      >
-                        Handle this
-                      </button>
+                    s.status !== "closed" && assignFor !== s.id && (
+                      <div className="fm__row-actions">
+                        <button
+                          className="fm__btn fm__btn--ghost"
+                          onClick={() => { setOpen(s.id); setNote(s.handled_note || ""); setAssignFor(null); }}
+                        >
+                          Handle this
+                        </button>
+                        {s.topic === "admissions" && (
+                          <button className="fm__btn fm__btn--ghost" onClick={() => openAssign(s)}>
+                            {s.counselling_lead ? "Reassign counsellor" : "Assign to counsellor"}
+                          </button>
+                        )}
+                      </div>
                     )
                   )}
                 </li>
@@ -223,7 +297,7 @@ export default function Forms() {
         )}
       </section>
 
-      <Toast message={toast} />
+      <Toast message={toast} tone={toastTone} />
     </div>
   );
 }
