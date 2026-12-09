@@ -6,14 +6,13 @@
 // src/api/admin_live_rules.js for why there's no separate backend resource.
 //
 // Follows pages/PaymentSettings.jsx's conventions: dashboard-card shells,
-// stat-value/stat-label stat row, success/warning banner pattern, and the
-// same load/saving/error state handling. One deliberate difference: screen
+// success/warning banner pattern, and the same load/saving/error state handling. One deliberate difference: screen
 // 11's own mockup puts the Save button in the page header (next to the
 // title), not at the bottom of the form card the way PaymentSettings.jsx
 // does — followed the screen's explicit layout for that one placement
 // decision since it's the more specific spec for this exact screen.
 import { useEffect, useState } from "react";
-import { getLiveRules, updateLiveRules, getLiveSessionStats } from "../api/admin_live_rules";
+import { getLiveRules, updateLiveRules } from "../api/admin_live_rules";
 import { errText } from "../utils/errText";
 import "../css/NewScreens.css";
 
@@ -25,7 +24,6 @@ const HOST_POLICIES = [
 
 const LiveSessionRules = () => {
   const [s, setS] = useState(null);
-  const [stats, setStats] = useState(null); // null = not loaded (or endpoint unavailable) — renders "—"
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState("");
@@ -39,10 +37,6 @@ const LiveSessionRules = () => {
   };
   useEffect(() => {
     load();
-    // getLiveSessionStats() never throws — it resolves to null on 404 (the
-    // stats endpoint isn't built yet) or any other failure, so this can't
-    // block the rest of the page.
-    getLiveSessionStats().then(setStats);
   }, []);
 
   const field = (k, v) => setS((prev) => ({ ...prev, [k]: v }));
@@ -125,34 +119,6 @@ const LiveSessionRules = () => {
           Free-launch mode
         </label>
       </div>
-
-      {/* Stat cards. The stats endpoint (rooms live now / participants today /
-          files pending expiry / remote-assist sessions) doesn't exist on the
-          backend yet — see admin_live_rules.js. Render "—" rather than
-          fabricate numbers or block the page. */}
-      <div className="dashboard-cards" style={{ marginBottom: 8 }}>
-        <div className="dashboard-card">
-          <p className="stat-value">{stats ? stats.rooms_live_now : "—"}</p>
-          <p className="stat-label">Rooms live now</p>
-        </div>
-        <div className="dashboard-card">
-          <p className="stat-value">{stats ? stats.participants_today : "—"}</p>
-          <p className="stat-label">Participants today</p>
-        </div>
-        <div className="dashboard-card">
-          <p className="stat-value">{stats ? stats.files_pending_expiry : "—"}</p>
-          <p className="stat-label">Files pending expiry</p>
-        </div>
-        <div className="dashboard-card">
-          <p className="stat-value">{stats ? stats.remote_assist_sessions : "—"}</p>
-          <p className="stat-label">Remote-assist sessions</p>
-        </div>
-      </div>
-      {stats === null && (
-        <p style={{ fontSize: 12, color: "#9ca3af", margin: "0 0 20px" }}>
-          Live stats aren't wired up on the backend yet — showing placeholders.
-        </p>
-      )}
 
       <div className="ns-two-col">
         {/* Time & capacity */}

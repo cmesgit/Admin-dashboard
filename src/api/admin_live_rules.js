@@ -14,20 +14,3 @@ import api from "./apiClient";
 
 export const getLiveRules = async () => (await api.get("/admin/settings/")).data;
 export const updateLiveRules = async (patch) => (await api.patch("/admin/settings/", patch)).data;
-
-/* ── Live session stats (4 top stat cards) ──
-   03-FRONTEND.md calls for a `/admin/live-sessions/stats/` endpoint (rooms
-   live now, participants today, bytes pending expiry, remote-assist count).
-   NOT IMPLEMENTED ON THE BACKEND YET — it wasn't part of the Phase 1 backend
-   build (see sessions_app/urls.py: no such route exists). Calling it will
-   404. getLiveSessionStats() therefore swallows any failure and resolves to
-   `null` so the page can render a "—" placeholder instead of fabricating
-   numbers or blocking the rest of the form on a missing endpoint. Wire this
-   up for real once the stats endpoint ships. */
-export const getLiveSessionStats = async () => {
-  try {
-    return (await api.get("/admin/live-sessions/stats/")).data;
-  } catch {
-    return null;
-  }
-};
