@@ -269,9 +269,7 @@ export const updateUserModerator = async (id, isModerator) =>
 export const getSettings    = async ()  => (await api.get("/admin/settings/")).data;
 export const updateSettings = async (d) => (await api.patch("/admin/settings/", d)).data;
 
-/* ── Skill-dev: evaluation submit + course review ── */
-export const submitEvaluation  = async (appId, d) =>
-  (await api.post(`/skill/admin/interviews/${appId}/evaluation/`, d)).data;
+/* ── Skill-dev: course review ── */
 export const getSkillCourses   = async (params) =>
   safe(async () => (await api.get("/skill/admin/courses/", { params })).data, []);
 export const reviewSkillCourse = async (id, action, reason="") =>
