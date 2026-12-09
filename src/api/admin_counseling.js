@@ -12,9 +12,23 @@ export const getCounselorApplications = async (status = "pending") =>
 
 export const actOnCounselorApplication = async (id, action, note = "") =>
   (await api.post(`/counseling/admin/applications/${id}/action/`, { action, note })).data;
-  // action: approve | reject | suspend | relist
+  // action: approve | reject | suspend | relist | reopen (rejected → pending, for re-review)
 
 /* ── Appointments oversight ── */
 export const getCounselingAppointments = async (params = {}) =>
   (await api.get("/counseling/admin/appointments/", { params })).data;
-  // params: {status, search} → { results: [...], count, stats: {upcoming, completed, counselors} }
+  // params: {status, search, counselor, page, page_size}
+  // → { results, count, page, page_size, num_pages, stats: {upcoming, pending, completed, counselors} }
+
+/* ── One appointment + admin actions (counselling Phase 6) ── */
+export const getCounselingAppointment = async (id) =>
+  (await api.get(`/counseling/admin/appointments/${id}/`)).data;
+  // → appointment + `report` (the PUBLISHED report, or null) — never drafts or private notes
+
+export const cancelCounselingAppointment = async (id, reason) =>
+  (await api.post(`/counseling/admin/appointments/${id}/cancel/`, { reason })).data;
+  // pending|confirmed only; student + counsellor are notified with the reason
+
+export const reassignCounselingAppointment = async (id, counselor_id, reason = "") =>
+  (await api.post(`/counseling/admin/appointments/${id}/reassign/`, { counselor_id, reason })).data;
+  // same time, another approved counsellor who is free then (409 if busy)
