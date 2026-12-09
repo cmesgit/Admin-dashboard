@@ -38,6 +38,7 @@
 import {
   Activity,
   Award,
+  BadgeCheck,
   BarChart3,
   Blocks,
   BookCheck,
@@ -67,6 +68,7 @@ import {
   Search,
   Send,
   Settings,
+  ShieldAlert,
   ShieldCheck,
   Shuffle,
   Tag,
@@ -125,6 +127,9 @@ export const ADMIN_V2_AREAS = [
       { to: "/recordings", icon: Video, label: "Recordings", was: "Recordings" },
       { to: "/group-session-attendance", icon: CalendarCheck2, label: "Attendance", was: "Group Session Attendance" },
       { to: "/skill-sessions", icon: CalendarClock, label: "Skill sessions", was: "Sessions" },
+      // Skill Dev cancellation-policy strikes and late-cancel marks. Missing
+      // from this nav until 2026-12-10 — reachable only by typing the URL.
+      { to: "/skill-strikes", icon: ShieldAlert, label: "Skill session strikes", was: "Strikes" },
       { to: "/counseling-sessions", icon: UserRound, label: "Counselling sessions", was: "Counselling Sessions" },
     ],
   },
@@ -195,6 +200,10 @@ export const ADMIN_V2_AREAS = [
       { group: "Other" },
       { to: "/skill-cms", icon: Flag, label: "Skill page", was: "Skill CMS" },
       { to: "/research", icon: FileText, label: "Research", was: "Research Hub" },
+      // Explore community verification (settings, reviewers, needs attention).
+      // Always listed, like the old sidebar: the screen itself explains when
+      // the feature is off or the account is not an ADMIN/superuser.
+      { to: "/verification", icon: BadgeCheck, label: "Community verification", was: "Verification" },
     ],
   },
   {
