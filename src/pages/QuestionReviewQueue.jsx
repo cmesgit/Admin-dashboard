@@ -59,6 +59,7 @@ export default function QuestionReviewQueue() {
   const [selectedId, setSelectedId] = useState(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
 
   const [aiEnabled, setAiEnabled] = useState(false);
   const [feedback, setFeedback] = useState("");
@@ -69,12 +70,17 @@ export default function QuestionReviewQueue() {
     setLoading(true);
     try {
       const data = await getReviewQueue({ state });
+      setLoadFailed(Boolean(data?.__failed));
       setRows(data.results || []);
       setCounts(data.counts || {});
       setContributors(data.contributing_teachers || 0);
       setSelectedId((prev) =>
         data.results?.some((r) => r.id === prev) ? prev : data.results?.[0]?.id ?? null);
     } catch {
+      // Clear the previous tab's rows: keeping them made a failed tab switch
+      // look like it had loaded.
+      setRows([]);
+      setLoadFailed(true);
       say("Couldn't load the review queue.");
     } finally {
       setLoading(false);
@@ -244,6 +250,10 @@ export default function QuestionReviewQueue() {
 
       {loading ? (
         <div className="mod-empty">Loading the queue…</div>
+      ) : loadFailed ? (
+        <div className="mod-empty" role="alert">
+          Couldn&apos;t load the review queue. <button type="button" className="mod-chip" onClick={load}>Try again</button>
+        </div>
       ) : rows.length === 0 ? (
         <div className="mod-empty">
           Nothing here. No teacher is waiting on you — their tests run either way.
