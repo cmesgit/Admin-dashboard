@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { FileText, Star, Send, Undo2, ExternalLink, Copy, ListChecks, Languages } from "lucide-react";
 import {
+  fetchAllPages,
   getContentBlogs, getContentBlog, createContentBlog,
   deleteContentBlog, publishContentBlog, unpublishContentBlog,
   duplicateTranslationContentBlog,
@@ -32,9 +33,17 @@ const BlogPosts = ({ onAction }) => {
 
   const notify = (msg) => onAction && onAction(msg);
 
+  // `fetchAllPages`, NOT a bare `getContentBlogs()`. BlogPostAdminViewSet
+  // paginates at 20 (AdminPagination) and this screen reads `results` with no
+  // pager and no total, so on a real catalogue — 114 posts on prod — it
+  // rendered the first 20 and presented them as the whole library. The search
+  // box below filters the LOADED rows, so an older post answered "No posts
+  // match this search", and `hiTranslationGroups` likewise only knew about
+  // siblings that happened to land on page one, offering "Duplicate as Hindi"
+  // for posts that already had a Hindi row.
   const load = async () => {
     setLoading(true);
-    const d = await getContentBlogs();
+    const d = await fetchAllPages(getContentBlogs);
     setLoadError(!!d?.__failed);
     setRows(Array.isArray(d) ? d : d.results || []);
     setLoading(false);
@@ -212,6 +221,17 @@ const BlogPosts = ({ onAction }) => {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
+        {/* The real total, so a truncated or filtered list can never present
+            itself as the whole library again. */}
+        <span className="cms-list-count">
+          {loading
+            ? "Loading…"
+            : loadError
+            ? ""
+            : search.trim() && visible.length !== rows.length
+              ? `${visible.length} of ${rows.length} posts`
+              : `${rows.length} post${rows.length === 1 ? "" : "s"}`}
+        </span>
         <div className="cms-toolbar-spacer" />
         <button
           className={`mod-btn ghost small${selectMode ? " active" : ""}`}
