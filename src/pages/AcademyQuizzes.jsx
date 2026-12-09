@@ -25,9 +25,9 @@ const formatDate = (d) =>
 
 
 // Approval is the ShikshaCom-bank verdict only (AdminQuizReviewView): it
-// does not publish or hide anything. The old copy promised "visible to
-// students immediately", so a rejection read as pulling a quiz that stays
-// live for every batch its teacher assigned.
+// does not publish anything. Rejection DOES take the quiz down (product
+// decision 2026-12-09): the backend unassigns it, so students stop seeing it
+// until the teacher fixes and re-assigns it. Past attempts are kept.
 const APPROVE_COPY = (title) =>
   `"${title}" will be marked as verified and locked against further edits by its teacher. ` +
   "Whether students can see it is set by the teacher assigning it, not by this approval.";
@@ -184,7 +184,9 @@ function QuizDetailModal({ quizId, onClose, onReviewed }) {
             {quiz.review_status === "pending" && rejecting && (
               <div style={{ marginTop: 18 }}>
                 <p style={{ color: "#6b7280", fontSize: 13, marginBottom: 8 }}>
-                  This reason is shown to the teacher so they can fix and resubmit.
+                  Rejecting takes this quiz down: students stop seeing it until the teacher
+                  fixes it and assigns it again. Their past attempts and scores are kept.
+                  This reason is shown to the teacher.
                 </p>
                 <textarea
                   value={reason}
