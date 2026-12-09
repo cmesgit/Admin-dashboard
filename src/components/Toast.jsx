@@ -1,4 +1,8 @@
 import { AlertTriangle, Check } from "lucide-react";
+// The component owns its stylesheet, so any lazy route chunk that pulls in
+// <Toast> pulls in its CSS too. See css/Toast.css for what went wrong when
+// the screens had to remember this themselves.
+import "../css/Toast.css";
 
 // Bottom-center dark toast, shown briefly after an action resolves.
 // Purely presentational — the owning page keeps the `message` state and
