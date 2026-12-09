@@ -25,7 +25,7 @@
 // any field named `html`, which holds inline-formatted markup from the
 // restricted TipTap editor. Do NOT run the HTML sanitizer over plain-text
 // fields — that is what corrupted `&` into `&amp;` in the counseling guides
-// (see the load-bearing comment at counseling/guide_models.py:169-180).
+// (see the comment at counseling/guide_models.py:169-180).
 
 /* ─────────────────────────── Theme tokens ─────────────────────────────── */
 

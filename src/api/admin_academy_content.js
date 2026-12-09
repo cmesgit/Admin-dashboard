@@ -1,7 +1,7 @@
 // Academy content from the admin console: one list of everything students are
 // given, and the two create paths an admin has.
 //
-// ⚠ THREE DIFFERENT PREFIXES, on purpose. apiClient's baseURL already ends in
+// Note: Three different prefixes, on purpose. apiClient's baseURL already ends in
 // /api, so these are the wire paths:
 //
 //   /dashboard/admin/academy/…   the list and the option tree (dashboard app —

@@ -540,7 +540,7 @@
 
 /* ── Course group ──
    One block per COURSE, on both the card (dense) and the drawer. The board
-   badge is load-bearing, not decoration: "Class 10" is the title of two
+   badge is essential, not decoration: "Class 10" is the title of two
    different courses, so the title on its own names nothing. */
 .ns-teacher-scope {
   display: flex;

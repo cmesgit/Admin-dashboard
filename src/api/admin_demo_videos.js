@@ -1,7 +1,7 @@
 // Landing-page demo videos — the clips behind the homepage's "Watch a demo"
 // button. Backend: content.admin_views.DemoVideoAdminViewSet.
 //
-// ⚠ The prefix is /content/admin/… on top of apiClient's /api base — NOT
+// Note: The prefix is /content/admin/… on top of apiClient's /api base — NOT
 // /admin/content/…, which resolves to nothing (same trap as the other Studio
 // API files).
 //

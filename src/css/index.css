@@ -158,7 +158,7 @@ button {
 
 /* ── ONE data table (design_handoff_admin_counsellor, Admin v2 Phase 4) ──
 
-   ⚠ THESE RULES LIVE IN index.css ON PURPOSE — do not move them into a
+   Note: These rules live in index.css ON PURPOSE — do not move them into a
    per-screen stylesheet. Every route is its own lazy CSS chunk, so a table
    styled from another route's file renders bare (no padding, no borders, no
    header chrome, no scroll container) on a hard refresh. That is exactly how
@@ -175,11 +175,11 @@ button {
    copy-pasted and drifted, which is why the console never looked quite
    consistent. All 44 call sites across 17 files now use these names.
 
-   ⚠ Colours resolve through tokens, and two SHIFTED slightly in the
+   Note: Colours resolve through tokens, and two SHIFTED slightly in the
    migration: #e8ebf1 → --admin-border (#e2e6ee) and #fafafa →
    --admin-surface-muted (#fbfcfe). The text colours mapped exactly.
 
-   ⚠ Do not add a screen-local copy of these rules. That divergence is
+   Note: Do not add a screen-local copy of these rules. That divergence is
    exactly what produced the three families in the first place. */
 .adm-table-card {
   padding: 0;
@@ -218,7 +218,7 @@ button {
   border-bottom: 1px solid var(--admin-border);
 }
 
-/* ⚠ OPT-IN, and it must stay opt-in. A wide table defends a floor width so
+/* Note: OPT-IN, and it must stay opt-in. A wide table defends a floor width so
    its card scrolls instead of the columns compressing and wrapping. Only the
    12 screens that carried `payments-table`'s min-width before the migration
    have `--wide`; the users/approvals screens never had it and must not

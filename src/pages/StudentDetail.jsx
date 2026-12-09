@@ -4,7 +4,7 @@
  * Structure mirrors UserDetail.jsx (back button, .ud-grid cards, the single
  * `confirm` state object feeding ConfirmModal, a local toast + timer).
  *
- * ⚠️ The "Account activity" card is deliberately separated and labelled.
+ * Note: The "Account activity" card is deliberately separated and labelled.
  * Video progress and session attendance are stored against the ACCOUNT, not
  * the learner profile, so on an account with siblings those numbers belong to
  * the family, not to the student on screen. Everything in the other cards is

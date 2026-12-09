@@ -5,7 +5,7 @@
 // there is nothing behind them. Every number here is a real count, so when it
 // says zero subjects, there are zero subjects.
 //
-// ⚠ An exam is a COURSE, not a board. `Add content` deep-links into the
+// Note: An exam is a COURSE, not a board. `Add content` deep-links into the
 // existing course editor rather than rebuilding subject and chapter editing
 // inside the CMS.
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -34,7 +34,7 @@ const SETUP_STEPS = [
   },
 ];
 
-// ⚠ “Published but empty” and “Coming soon” are different things, and this
+// Note: “Published but empty” and “Coming soon” are different things, and this
 // screen used to print the second when it meant the first — the backend
 // derived the chip from content counts alone, so a PUBLISHED exam with an
 // enrolled student and no material was labelled “Coming soon” while visitors

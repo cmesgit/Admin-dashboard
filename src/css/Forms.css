@@ -1,9 +1,9 @@
 /* /content/forms — design_handoff_admin_counsellor, Admin v2 Phase 5.
  *
- * ⚠ Imports Content.css for `.mod-toast`. Every route is its own lazy CSS
+ * Note: Imports Content.css for `.mod-toast`. Every route is its own lazy CSS
  * chunk, so a screen rendering <Toast> without the file that defines it
  * shows an unstyled toast on a hard refresh (CLAUDE.md rule 9).
- * ⚠ Colours resolve through --admin-* tokens. No literal hex.
+ * Note: Colours resolve through --admin-* tokens. No literal hex.
  */
 @import "./Content.css";
 

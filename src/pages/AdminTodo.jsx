@@ -6,7 +6,7 @@
  * Overview itself is NOT deleted and stays at `/` behind the flag — the stats
  * tiles, payment-mode card and "Live now" panel have no counterpart here yet.
  *
- * ⚠ WHAT THIS SCREEN DOES NOT DO, AND WHY.
+ * Note: What this screen does not do, and why.
  * The artboard shows each waiting item as a ROW — "Meera Gokhale · Chemistry ·
  * All uploaded" — with Approve / Decline buttons inline. This renders the
  * COUNTS and sends you to the screen that already resolves each kind.
@@ -19,7 +19,7 @@
  * looked like a list. The rows and their actions are the next phase; the
  * counts are correct and useful now.
  *
- * ⚠ `safe()`-style failure handling matters here (CLAUDE.md rule 24): if the
+ * Note: `safe()`-style failure handling matters here (CLAUDE.md rule 24): if the
  * request fails this says so. A queue screen that renders "all clear" because
  * the backend is down is the worst possible lie for this particular screen.
  */
@@ -33,12 +33,12 @@ import "../css/AdminTodo.css";
 
 /** Which call resolves each inline-actionable kind.
  *
- *  ⚠ These REUSE the exact functions the dedicated screens already call —
+ *  Note: These REUSE the exact functions the dedicated screens already call —
  *  `Approvals.jsx`, `EnrollmentRequests.jsx` and `SkillCourses.jsx` — rather
  *  than posting to the same URLs a second way. One caller per endpoint means
  *  a change to the contract breaks in one place, not two.
  *
- *  ⚠ The server decides WHICH kinds appear here, via `can_act` on the group
+ *  Note: The server decides WHICH kinds appear here, via `can_act` on the group
  *  (see dashboard/admin_queue.py's _INLINE_ACTIONABLE). The criterion is that
  *  the endpoint re-checks the row is still pending and refuses a second
  *  click. Do not add a kind to this map without the server agreeing — an
@@ -62,7 +62,7 @@ const ACTIONS = {
     noun: "course",
   },
   counsellor: {
-    // ⚠ `id` here is the CounselorProfile pk, which is what the row carries
+    // Note: `id` here is the CounselorProfile pk, which is what the row carries
     // and what the endpoint takes — NOT the User pk. Both are ints, so a
     // mix-up would action a real but different applicant instead of 404ing.
     approve: (id) => actOnCounselorApplication(id, "approve"),
@@ -124,7 +124,7 @@ const AdminTodo = () => {
 
   /** Run one inline decision, then re-read the queue.
    *
-   *  ⚠ ALWAYS refetches, including on failure. The four endpoints behind
+   *  Note: ALWAYS refetches, including on failure. The four endpoints behind
    *  this each refuse a second click — teacher and skill-course with a 404,
    *  admission with a 400 "already been reviewed", counsellor with a 400 from
    *  its transition table — which is exactly what a colleague having just

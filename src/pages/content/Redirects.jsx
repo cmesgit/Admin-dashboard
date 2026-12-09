@@ -2,19 +2,19 @@
  * /content/redirects — the artboard's "SEO and redirects" screen.
  * design_handoff_admin_counsellor, Admin v2 Phase 5.
  *
- * WHAT THIS ACTUALLY FIXES. `Course.slug` is derived from the title on first
+ * What this actually fixes. `Course.slug` is derived from the title on first
  * save and never re-derived on rename, so renaming a course silently kills
  * every link to it that has already been shared. Until now an admin had no
  * way to repair that.
  *
- * ⚠ These are CLIENT-SIDE redirects. nginx serves index.html for every
+ * Note: These are CLIENT-SIDE redirects. nginx serves index.html for every
  * unmatched path, so Django never sees a dead SPA URL — the public site's
  * catch-all 404 asks the resolver before rendering. They fix the visitor
  * experience; they are not a 301 from the origin and do not pass PageRank.
  * The screen says so, because an admin who believes otherwise will wonder
  * why search rankings never move.
  *
- * ⚠ `react-hot-toast` does not exist in this app. The convention is local
+ * Note: `react-hot-toast` does not exist in this app. The convention is local
  * state cleared on a timer, rendered by components/Toast.jsx.
  */
 import { useEffect, useState } from "react";
@@ -43,7 +43,7 @@ export default function Redirects() {
   const load = (term = q) => {
     getRedirects(term)
       .then((d) => { setRows(d.results || []); setFailed(false); })
-      // ⚠ Never render "no redirects yet" for a failed request — an outage
+      // Note: Never render "no redirects yet" for a failed request — an outage
       // would read as "nothing is configured", which is the exact wrong
       // conclusion on this screen.
       .catch(() => { setFailed(true); setRows([]); });

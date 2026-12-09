@@ -7,13 +7,13 @@
  * `was`, and rendered under the active item, because an admin who has used
  * this console for a year navigates by the OLD names.
  *
- * ⚠ THIS FILE CHANGES NAVIGATION ONLY. Every `to` below is an existing route
+ * Note: This file changes navigation only. Every `to` below is an existing route
  * that already works at that exact path today. Nothing here merges, moves or
  * replaces a screen — later phases do that one at a time, and keeping the URLs
  * alive is what lets them, without breaking a bookmark or a notification link
  * mid-rebuild. See `design_handoff_admin_counsellor/README.md`.
  *
- * ⚠ WHERE THE DESIGN AND THE CODEBASE DISAGREE, THE CODEBASE WINS — a nav row
+ * Note: Where the design and the codebase disagree, the codebase wins — a nav row
  * that leads nowhere is worse than a missing row. Specifically:
  *
  *   • The design merges several screens into one item (its "Teachers" covers

@@ -1,6 +1,6 @@
 // Question Bank — the standalone bank (design_handoff_public_quiz_hub Phase 2a).
 //
-// WHY THIS SCREEN EXISTS AT ALL, stated plainly because it is not obvious:
+// Why this screen exists at all, stated plainly because it is not obvious:
 // the PYQ importer creates thousands of rows with `quiz=None`, and the older
 // admin review queue deliberately filters those out (`quiz__isnull=False`) so
 // an import cannot bury the teachers' queue. So imported questions appear in
@@ -58,7 +58,7 @@ const EMPTY_FILTERS = {
 // reach the screen, and "1 practice sessions" reads as a bug even though the
 // number is right — the same thing Labels.jsx keeps a `singular()` for.
 //
-// ⚠ Do NOT name this `useLabel`: the `use` prefix makes eslint's
+// Note: Do NOT name this `useLabel`: the `use` prefix makes eslint's
 // rules-of-hooks treat it as a Hook and fail the build inside a .map().
 const USAGE_LABELS = {
   student_answers: ["answer inside a teacher's quiz",

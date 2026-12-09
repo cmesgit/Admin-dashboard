@@ -1,7 +1,7 @@
 // Admin API for Explore community verification.
 // Spec: shiksha-backend/docs/EXPLORE_VERIFICATION.md §5.
 //
-// ⚠ Every endpoint 404s unless BOTH are true: the feature flag is on, and the
+// Note: Every endpoint 404s unless BOTH are true: the feature flag is on, and the
 // caller is a superuser or holds an active ADMIN role. `is_staff` is NOT
 // enough — content editors carry it for CMS work, and it must not also hand
 // them the switch that decides what the whole library counts as checked.

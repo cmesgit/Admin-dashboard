@@ -40,7 +40,7 @@ const SectionListItems = ({ section, sectionLabel, onNotify, blockId, displaySet
   const [reloadKey, setReloadKey] = useState(0);
   const load = useCallback(() => setReloadKey((k) => k + 1), []);
 
-  // ⚠ No module-lifetime `alive` ref here. StrictMode runs an effect twice on
+  // Note: No module-lifetime `alive` ref here. StrictMode runs an effect twice on
   // mount and the first cleanup would set it false forever, so every guard
   // after that fails and the panel sticks on "Loading…". The cancel flag has
   // to be created fresh inside each effect run.
