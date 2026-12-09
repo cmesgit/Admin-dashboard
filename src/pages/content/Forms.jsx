@@ -2,19 +2,19 @@
  * /content/forms — the artboard's "Forms" screen.
  * design_handoff_admin_counsellor, Admin v2 Phase 5.
  *
- * ⚠ NOT A FORM BUILDER. The artboard lists the forms the site already has —
+ * Note: Not a form builder. The artboard lists the forms the site already has —
  * Teacher application, Contact us, Book a counselling session — with their
  * fields, where the answers go, and their submissions. A builder would
  * invent a second way to collect information that nothing on the public site
  * renders.
  *
- * WHAT THIS CLOSES. `ContactMessage` has `status` and `handled_note` — it was
+ * What this closes. `ContactMessage` has `status` and `handled_note` — it was
  * built to be worked — and had no admin API and no console screen. A visitor
  * filled in Contact us, was told "we got it", and nobody here ever saw it.
  * Forms owned by another screen link out instead of being duplicated: two
  * inboxes for one teacher application is two ways to miss it.
  *
- * ⚠ No toast library in this app — local state on a timer + components/Toast.
+ * Note: No toast library in this app — local state on a timer + components/Toast.
  */
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
@@ -53,7 +53,7 @@ export default function Forms() {
 
   useEffect(() => {
     getForms().then((d) => setForms(d.results || []))
-      // ⚠ Never render "no forms" for a failed request — on this screen that
+      // Note: Never render "no forms" for a failed request — on this screen that
       // reads as "the site collects nothing", which is the opposite of true.
       .catch(() => { setFailed(true); setForms([]); });
   }, []);

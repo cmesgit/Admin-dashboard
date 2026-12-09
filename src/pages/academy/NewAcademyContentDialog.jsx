@@ -1,7 +1,7 @@
 // Add study material or an assignment from the admin console, on a teacher's
 // behalf.
 //
-// THE ONE IDEA THIS FORM IS BUILT AROUND: content belongs to a teacher, not to
+// The one idea this form is built around: content belongs to a teacher, not to
 // the admin who added it. Every screen that shows academy content reaches it
 // through teaching staff — the teacher lists scope by teaching assignment, and
 // the edit and delete gates ask whether you teach the subject. So content owned
@@ -11,7 +11,7 @@
 //
 // The second idea: the two content types do not share a staffing rule.
 // Materials are gated on teaching the SUBJECT at all; assignments are gated on
-// teaching it IN THE CHOSEN BATCH. So the teacher list is filtered per type,
+// teaching it in the chosen batch. So the teacher list is filtered per type,
 // and a teacher who is perfectly valid for a material can be the wrong answer
 // for an assignment in Batch B. Offering them anyway would render a choice the
 // server refuses, with an error naming a batch the admin never considered.

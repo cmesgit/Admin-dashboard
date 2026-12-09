@@ -463,7 +463,7 @@
 }
 
 /* Picture row.
-   ⚠ ImageUploadField hardcodes .cm-file-name and its callers pass .cm-thumb,
+   Note: ImageUploadField hardcodes .cm-file-name and its callers pass .cm-thumb,
    both of which live in Courses.css — which the Studio never imports, every
    route being its own lazy chunk. So in here they were UNSTYLED: the file
    name ran full width and the preview rendered at its natural size, pushing

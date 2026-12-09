@@ -18,7 +18,7 @@ import {
   verificationOff, verificationError,
 } from "../api/admin_verification";
 import Toast from "../components/Toast";
-// ⚠ .mod-toast is only defined in Moderator.css, and every route is its own
+// Note: .mod-toast is only defined in Moderator.css, and every route is its own
 // lazy chunk with its own CSS. A screen that renders <Toast> without importing
 // this shows an unstyled toast on a hard refresh — which is most of the Studio
 // screens today. Importing it here is the fix, not an accident.
@@ -167,7 +167,7 @@ export default function VerificationAdmin() {
       setOff(false); setFailed("");
     } catch (error) {
       if (verificationOff(error)) { setOff(true); setFailed(""); }
-      /* ⚠ admin.js's safe() lesson: a failed request that renders as an empty
+      /* Note: admin.js's safe() lesson: a failed request that renders as an empty
          list is how a dead backend once got read as "there is no content".
          An outage says so. */
       else setFailed(verificationError(error));
@@ -287,7 +287,7 @@ export default function VerificationAdmin() {
         <>
           <section className="vfa-summary">
             <h2>What happens to an upload with these settings</h2>
-            {/* ⚠ Server-computed, not written here. This box is the one place
+            {/* Note: Server-computed, not written here. This box is the one place
                 an admin is told what their configuration actually does; a
                 hardcoded copy would keep saying "7 days" after someone set it
                 to 3, and would be believed. It reflects the SAVED settings —

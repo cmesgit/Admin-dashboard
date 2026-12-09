@@ -4,7 +4,7 @@
 // marketing site. Talks to GET/PATCH /admin/settings/ (backend:
 // global_settings.AdminGlobalSettingsView).
 //
-// WHY A SEPARATE PAGE FROM "Payment Settings"
+// Why a separate page from "Payment Settings"
 // ───────────────────────────────────────────
 // PaymentSettings edits the same singleton, but its save payload is strictly
 // payment + skill pricing, and its nav label says Payment Settings. Hanging a
@@ -15,7 +15,7 @@
 // and `live_ticker_enabled` were togglable only through Django admin or a
 // direct PATCH, which is why they were easy to forget.
 //
-// WHY THESE THREE AND NOT EVERY FLAG: these are the ones served anonymously
+// Why these three and not every flag: these are the ones served anonymously
 // by /api/public-config/, whose server-side allowlist is the authority. A
 // flag that is NOT on that allowlist cannot gate a logged-out page, so it
 // does not belong here. Keep this list and PublicConfigView.PUBLIC_FLAGS in

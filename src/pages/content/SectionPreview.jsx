@@ -1,7 +1,7 @@
 import DOMPurify from "dompurify";
 // Live preview of a homepage section (design_handoff_content_studio Phase 5b).
 //
-// ⚠ Renders the DRAFT, never the live row. A preview of what is already
+// Note: Renders the DRAFT, never the live row. A preview of what is already
 // published tells the editor nothing they could not get by opening the site,
 // and would quietly reassure them about an edit they have not looked at.
 //

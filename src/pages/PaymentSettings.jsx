@@ -1,4 +1,4 @@
-// src/pages/PaymentSettings.jsx  (REPLACE THE WHOLE FILE)
+// src/pages/PaymentSettings.jsx  (replace the whole file)
 //
 // Admin page to switch the platform payment mode. Talks to GET/PATCH
 // /admin/settings/ (backend: global_settings.AdminGlobalSettingsView).

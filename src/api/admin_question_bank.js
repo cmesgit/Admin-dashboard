@@ -44,7 +44,7 @@ export const getSubjectChapters = async (subjectId) =>
 // The STANDALONE bank (design_handoff_public_quiz_hub, Phase 2).
 //
 // A different collection from the review queue above, and the distinction is
-// load-bearing: that queue is teachers' questions waiting on an answer and
+// essential: that queue is teachers' questions waiting on an answer and
 // deliberately excludes `quiz__isnull=True` rows, so the thousands of rows
 // the PYQ importer creates appear ONLY here. Nothing else in the console can
 // see them, and Question.objects.publishable() needs `accepted`, so this
@@ -90,7 +90,7 @@ export const deleteBankQuestion = async (id) =>
 
 /** The tag taxonomy, for the filter rails and the form's tag picker.
  *  Each row carries question_count, effective_status and status_downgraded. */
-/** ⚠ UNPAGINATED — this one returns a BARE ARRAY, not a {count, results}
+/** Note: UNPAGINATED — this one returns a BARE ARRAY, not a {count, results}
  *  envelope like /admin/bank/ does. Don't write one generic fetcher. */
 export const getQuestionTags = async (params = {}) =>
   (await api.get("/quizzes/admin/tags/", { params })).data;
@@ -106,7 +106,7 @@ export const updateQuestionTag = async (id, body) =>
   (await api.patch(`/quizzes/admin/tags/${id}/`, body)).data;
 
 /** 409 + {question_count} when the tag is still applied to anything.
- *  ⚠ That count is RAW usage; the `question_count` on the list row is
+ *  Note: That count is RAW usage; the `question_count` on the list row is
  *  publishable-only. They legitimately differ for the same tag. */
 export const deleteQuestionTag = async (id) =>
   (await api.delete(`/quizzes/admin/tags/${id}/`)).data;

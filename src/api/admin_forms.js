@@ -1,6 +1,6 @@
 // Forms (design_handoff_admin_counsellor, Admin v2 Phase 5).
 //
-// ⚠ A DIRECTORY of the site's real forms, not a builder. Most forms already
+// Note: A DIRECTORY of the site's real forms, not a builder. Most forms already
 // deliver into a screen that owns them (a teacher application becomes a
 // pending TeacherProfile on /approvals); `managed_here` says which ones this
 // screen works itself. Today that is Contact us — whose submissions had no

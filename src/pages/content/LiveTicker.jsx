@@ -7,7 +7,7 @@
 // Create and Edit are regular links to dedicated editor routes, so they also
 // support opening in another tab. Search and placement filters live in the URL.
 //
-// ⚠ Moderator.css is imported ON PURPOSE. `.mod-toast` is defined only there,
+// Note: Moderator.css is imported ON PURPOSE. `.mod-toast` is defined only there,
 // every route is its own lazy chunk, and a screen that renders <Toast> without
 // it shows an unstyled toast in normal flow on a hard refresh. Most Studio
 // screens have this bug; this one does not.
@@ -44,7 +44,7 @@ const isShowing = (it) => isPublished(it)
 
 /** Read-only prose for the display window.
  *
- * ⚠ Formatted with toLocaleDateString, never `toISOString().slice(0, 10)`.
+ * Note: Formatted with toLocaleDateString, never `toISOString().slice(0, 10)`.
  * That truncation converts to UTC first, so any IST time before 05:30 prints
  * as the previous day — the trap recorded on ContentSchedule.jsx.
  */

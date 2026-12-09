@@ -310,7 +310,7 @@ function walkSequence(children, prefix, out) {
     // A real <table> wins regardless of its wrapper's class name — the
     // corpus uses at least two different wrapper suffixes for the exact
     // same real <table> ("table-wrap" and "compare-wrap"), so matching on
-    // "does this contain a real table" is more robust than enumerating
+    // "does this contain a real table" is more reliable than enumerating
     // every wrapper name. `suf.has("compare")` (checked after, div-only
     // comparison grids with no real <table>) is a genuinely different shape.
     if (tag === "TABLE" || el.querySelector("table")) {

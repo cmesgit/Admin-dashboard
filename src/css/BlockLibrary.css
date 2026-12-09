@@ -1,5 +1,5 @@
 /* /content/blocks — design_handoff_admin_counsellor, Admin v2 Phase 5.
- * ⚠ Colours resolve through --admin-* tokens. No literal hex.
+ * Note: Colours resolve through --admin-* tokens. No literal hex.
  * No toast on this screen, so no Content.css import is needed. */
 
 .blk { max-width: 980px; }

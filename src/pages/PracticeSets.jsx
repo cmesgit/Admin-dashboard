@@ -1,7 +1,7 @@
 // Practice sets — what the public Quiz Hub actually puts in front of a
 // visitor (design_handoff_public_quiz_hub Phase 5b).
 //
-// ⚠ A SET DOES NOT CONTAIN QUESTIONS. It stores the criteria that select
+// Note: A set does not contain questions. It stores the criteria that select
 // them — a subject, optionally an exam and a difficulty, and a size — and the
 // paper is resolved from the bank every time someone opens it. Two things
 // follow, and both surprise people:

@@ -2,7 +2,7 @@
  * /content/demo-videos — the clips behind the public homepage's floating
  * "Watch a demo" button.
  *
- * WHY A VIDEO CAN BE "SAVED BUT NOT ON THE SITE". A row only reaches visitors
+ * Why a video can be "saved but not on the site". A row only reaches visitors
  * when it is Published AND Bunny has finished encoding its clip. Right after an
  * upload Bunny is still working, so the row says what it is waiting for instead
  * of looking broken, and this page re-checks Bunny until it finishes.
@@ -11,7 +11,7 @@
  * a big file never passes through our server. Hiding a clip is a status
  * change; Delete removes the row but leaves the file in Bunny.
  *
- * ⚠ `react-hot-toast` does not exist in this app. The convention is local
+ * Note: `react-hot-toast` does not exist in this app. The convention is local
  * state cleared on a timer, rendered by components/Toast.jsx.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -70,7 +70,7 @@ export default function DemoVideos() {
   const load = useCallback(() =>
     getDemoVideos()
       .then((d) => { setRows(d); setFailed(false); })
-      // ⚠ Never render "no demo videos" for a failed request — an outage would
+      // Note: Never render "no demo videos" for a failed request — an outage would
       // read as "nothing is configured".
       .catch(() => { setFailed(true); setRows((r) => r ?? []); }), []);
 

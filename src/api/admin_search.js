@@ -17,7 +17,7 @@ import api from "./apiClient";
  *  straight to it. Queries shorter than 2 characters come back empty by
  *  design; a single letter matches most of the database.
  *
- *  ⚠ `skipped` names the sources that were NOT searched (the CMS half when
+ *  Note: `skipped` names the sources that were NOT searched (the CMS half when
  *  its flag is off), as distinct from sources that matched nothing. Surface
  *  it — "no results" and "we didn't look there" are different answers, and
  *  conflating them teaches admins to distrust the box.

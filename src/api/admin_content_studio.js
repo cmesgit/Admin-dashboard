@@ -1,6 +1,6 @@
 // Content Studio API (design_handoff_content_studio).
 //
-// ⚠ The prefix is /content/admin/… on top of apiClient's /api base — NOT
+// Note: The prefix is /content/admin/… on top of apiClient's /api base — NOT
 // /admin/content/…, which the handoff spec and all five of its scaffolds use
 // and which resolves to nothing. See content/urls.py + config/urls.py:42.
 //
@@ -109,7 +109,7 @@ export const deleteMedia = async (id) => {
 
 /** Reorder homepage sections.
  *
- * ⚠ `sections` must be the COMPLETE ordered list of section keys — the server
+ * Note: `sections` must be the COMPLETE ordered list of section keys — the server
  * rejects a partial list with a 400, deliberately, so a stale tab can never
  * silently drop a section off the homepage.
  */
@@ -227,7 +227,7 @@ export const reorderShowcaseCards = async (ids) => {
  * ticker item and already rendered the navbar strip, so the feature extended
  * it rather than adding a second table.
  *
- * ⚠ Deliberately NOT reusing `getContentAnnouncements` from api/admin.js.
+ * Note: Deliberately NOT reusing `getContentAnnouncements` from api/admin.js.
  * That one goes through `safe()`, which turns a failed request into `[]` and
  * sets `__failed` — so a backend outage renders as "the queue is empty",
  * which is exactly how a dead backend once got read as missing content. These
@@ -286,7 +286,7 @@ export const deleteTickerItem = async (id) => {
 };
 
 /* ── Navbar mega-menu curation ────────────────────────────────────────
- * REPLACE, PER COLUMN: a column with no active rows keeps the menu the
+ * Replace, per column: a column with no active rows keeps the menu the
  * catalogue derives today. `getNavMenu` returns both, so the screen can
  * show what visitors see now next to what you've curated.
  */
