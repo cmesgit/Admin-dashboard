@@ -32,3 +32,7 @@ export const cancelCounselingAppointment = async (id, reason) =>
 export const reassignCounselingAppointment = async (id, counselor_id, reason = "") =>
   (await api.post(`/counseling/admin/appointments/${id}/reassign/`, { counselor_id, reason })).data;
   // same time, another approved counsellor who is free then (409 if busy)
+
+/* ── Leads: admissions contact enquiries → a counsellor (decision D4) ── */
+export const assignLeadToCounselor = async (contactId, counselor_id, note = "") =>
+  (await api.post(`/counseling/admin/leads/${contactId}/assign/`, { counselor_id, note })).data;

@@ -369,3 +369,14 @@
     margin-left: 0;
   }
 }
+
+/* Counselling Phase 6 — "Handle this" + "Assign to counsellor" side by side. */
+.fm__row-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.fm__note-saved svg {
+  vertical-align: -2px;
+}
