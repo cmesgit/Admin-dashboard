@@ -275,8 +275,9 @@ export default function AcademyQuizzes() {
     <div className="dashboard-wrapper">
       <h1 className="dashboard-title">Academy Quizzes</h1>
       <p style={{ color: "#6b7280", fontSize: 13, marginTop: -8, marginBottom: 16 }}>
-        Verify quizzes teachers send for review. Your verdict does not
-        change what students see — a quiz is live once its teacher assigns it.
+        Verify quizzes teachers send for review. A quiz is live once its teacher
+        assigns it; approving does not change that, but rejecting takes it down
+        until the teacher fixes and re-assigns it.
       </p>
 
       <div style={{ display: "flex", gap: 8, marginBottom: 16, flexWrap: "wrap" }}>
