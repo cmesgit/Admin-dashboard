@@ -18,11 +18,6 @@ import {
   verificationOff, verificationError,
 } from "../api/admin_verification";
 import Toast from "../components/Toast";
-// ⚠ .mod-toast is only defined in Moderator.css, and every route is its own
-// lazy chunk with its own CSS. A screen that renders <Toast> without importing
-// this shows an unstyled toast on a hard refresh — which is most of the Studio
-// screens today. Importing it here is the fix, not an accident.
-import "../css/Moderator.css";
 import "../css/Verification.css";
 
 const TABS = [

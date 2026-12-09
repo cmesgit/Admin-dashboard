@@ -13,9 +13,6 @@
 // than a bare "Add link" on an untouched column, and hence "Start from
 // what's showing now", which copies the live menu into editable rows so the
 // first edit is a small one instead of retyping a correct menu.
-//
-// ⚠ Moderator.css is imported ON PURPOSE — `.mod-toast` is defined only
-// there, and every route is its own lazy chunk (see LiveTicker.jsx).
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GripVertical, Menu } from "lucide-react";
 import {
@@ -25,7 +22,6 @@ import {
 import { errText } from "../../utils/errText";
 import Toast from "../../components/Toast";
 import "../../css/ContentStudio.css";
-import "../../css/Moderator.css";
 
 /** What a link points at, in words an admin can act on. */
 const destinationOf = (row, courses) => {

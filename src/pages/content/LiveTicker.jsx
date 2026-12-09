@@ -7,10 +7,6 @@
 // Create and Edit are regular links to dedicated editor routes, so they also
 // support opening in another tab. Search and placement filters live in the URL.
 //
-// ⚠ Moderator.css is imported ON PURPOSE. `.mod-toast` is defined only there,
-// every route is its own lazy chunk, and a screen that renders <Toast> without
-// it shows an unstyled toast in normal flow on a hard refresh. Most Studio
-// screens have this bug; this one does not.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Megaphone } from "lucide-react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
@@ -21,7 +17,6 @@ import { TICKER_SLOTS as SLOTS, slotsOf } from "./tickerSlots";
 import { errText } from "../../utils/errText";
 import Toast from "../../components/Toast";
 import "../../css/ContentStudio.css";
-import "../../css/Moderator.css";
 
 // Mirrors content.models.TickerKind — the eight the design actually draws.
 const KIND_LABEL = {
