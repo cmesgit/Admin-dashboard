@@ -253,6 +253,8 @@ const SetFormModal = ({ initial, tags, busy, error, onSubmit, onCancel }) => {
 
 const PracticeSets = () => {
   const [rows, setRows] = useState([]);
+  const [total, setTotal] = useState(0);
+  const [tagsError, setTagsError] = useState("");
   const [tags, setTags] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -276,9 +278,13 @@ const PracticeSets = () => {
   const load = useCallback(async (state) => {
     setLoading(true);
     try {
-      const params = state ? { status: state } : {};
+      // The endpoint always paginates (50 a page) and this screen read only
+      // page 1, so the 51st set was invisible. Ask for the server's maximum
+      // page and say so if even that is not everything.
+      const params = { page_size: 200, ...(state ? { status: state } : {}) };
       const data = await getPracticeSets(params);
       setRows(data.results || []);
+      setTotal(data.count ?? (data.results || []).length);
       setError("");
       setFlagOff(false);
     } catch (e) {
@@ -293,7 +299,11 @@ const PracticeSets = () => {
   useEffect(() => {
     getQuestionTags()
       .then((d) => setTags(Array.isArray(d) ? d : d?.results || []))
-      .catch(() => setTags([]));
+      .catch((e) => {
+        setTags([]);
+        // Otherwise the subject picker is silently empty.
+        if (!isFlagOff(e)) setTagsError(`Couldn't load labels, so the subject list is empty: ${errText(e)}`);
+      });
   }, []);
 
   const handleSubmit = async (body) => {
@@ -397,6 +407,12 @@ const PracticeSets = () => {
 
       {loading && <p className="cs-muted">Loading…</p>}
       {error && <p className="cs-error" role="alert">{error}</p>}
+      {tagsError && <p className="cs-error" role="alert">{tagsError}</p>}
+      {!loading && !error && total > rows.length && (
+        <p className="cs-muted">
+          Showing the first {rows.length} of {total} sets. Filter by status to see the rest.
+        </p>
+      )}
 
       {!loading && !error && rows.length === 0 && (
         <div className="cs-empty">

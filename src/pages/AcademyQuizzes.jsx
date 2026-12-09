@@ -1,3 +1,4 @@
+import { errText } from "../utils/errText";
 import { useEffect, useMemo, useState } from "react";
 import { getAcademyQuizzes, getAcademyQuizDetail, reviewAcademyQuiz } from "../api/admin";
 import ConfirmModal from "../components/ConfirmModal";
@@ -22,6 +23,15 @@ const STATUS_BADGE = {
 const formatDate = (d) =>
   d ? new Date(d).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) : "—";
 
+
+// Approval is the ShikshaCom-bank verdict only (AdminQuizReviewView): it
+// does not publish or hide anything. The old copy promised "visible to
+// students immediately", so a rejection read as pulling a quiz that stays
+// live for every batch its teacher assigned.
+const APPROVE_COPY = (title) =>
+  `"${title}" will be marked as verified and locked against further edits by its teacher. ` +
+  "Whether students can see it is set by the teacher assigning it, not by this approval.";
+
 function Badge({ status }) {
   const meta = STATUS_BADGE[status] || STATUS_BADGE.draft;
   return (
@@ -41,11 +51,14 @@ function QuizDetailModal({ quizId, onClose, onReviewed }) {
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
   const [confirmApprove, setConfirmApprove] = useState(false);
+  const [loadError, setLoadError] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
+    // Without a catch a failed load left "Loading…" up forever.
     getAcademyQuizDetail(quizId)
       .then((d) => { if (!cancelled) setQuiz(d); })
+      .catch((e) => { if (!cancelled) setLoadError(errText(e)); })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
   }, [quizId]);
@@ -57,7 +70,7 @@ function QuizDetailModal({ quizId, onClose, onReviewed }) {
       onReviewed(updated);
       onClose();
     } catch (err) {
-      alert(err.response?.data?.detail || "Failed to approve quiz.");
+      alert(errText(err));
     } finally {
       setBusy(false);
     }
@@ -71,7 +84,7 @@ function QuizDetailModal({ quizId, onClose, onReviewed }) {
       onReviewed(updated);
       onClose();
     } catch (err) {
-      alert(err.response?.data?.detail || "Failed to reject quiz.");
+      alert(errText(err));
     } finally {
       setBusy(false);
     }
@@ -80,7 +93,9 @@ function QuizDetailModal({ quizId, onClose, onReviewed }) {
   return (
     <div className="ap-modal-overlay" onClick={onClose}>
       <div className="ap-modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 720 }}>
-        {loading || !quiz ? (
+        {loadError ? (
+          <div className="approvals-empty" role="alert">Couldn't load this quiz: {loadError}</div>
+        ) : loading || !quiz ? (
           <div style={{ padding: 40, textAlign: "center", color: "#9ca3af" }}>Loading…</div>
         ) : (
           <>
@@ -148,7 +163,7 @@ function QuizDetailModal({ quizId, onClose, onReviewed }) {
             {quiz.review_status === "pending" && !rejecting && (
               <div style={{ display: "flex", gap: 10, marginTop: 22 }}>
                 <button className="approve-btn" onClick={() => setConfirmApprove(true)} disabled={busy}>
-                  {busy ? "Approving…" : "Approve & Publish"}
+                  {busy ? "Approving…" : "Approve"}
                 </button>
                 <button className="reject-btn" onClick={() => setRejecting(true)} disabled={busy}>
                   Reject
@@ -159,8 +174,8 @@ function QuizDetailModal({ quizId, onClose, onReviewed }) {
 
             {confirmApprove && (
               <ConfirmModal
-                title="Approve & publish this quiz?"
-                message={`"${quiz.title}" will become visible to students immediately.`}
+                title="Approve this quiz?"
+                message={APPROVE_COPY(quiz.title)}
                 onConfirm={() => { setConfirmApprove(false); approve(); }}
                 onCancel={() => setConfirmApprove(false)}
               />
@@ -206,12 +221,19 @@ export default function AcademyQuizzes() {
   const [loading, setLoading] = useState(true);
   const [detailId, setDetailId] = useState(null);
   const [confirm, setConfirm] = useState(null);
+  const [failed, setFailed] = useState(false);
 
+  // getAcademyQuizzes goes through safe(), which turns an outage into []
+  // with __failed set. Ignoring the flag rendered a dead backend as "No
+  // quizzes match these filters."
   const load = () => {
     setLoading(true);
     getAcademyQuizzes({ status: status || undefined, search: search || undefined })
-      .then((d) => setRows(Array.isArray(d) ? d : d?.results || []))
-      .catch(() => setRows([]))
+      .then((d) => {
+        setFailed(Boolean(d?.__failed));
+        setRows(Array.isArray(d) ? d : d?.results || []);
+      })
+      .catch(() => { setFailed(true); setRows([]); })
       .finally(() => setLoading(false));
   };
 
@@ -232,14 +254,14 @@ export default function AcademyQuizzes() {
 
   const handleQuickApprove = (row) => {
     setConfirm({
-      title: "Approve & publish this quiz?",
-      message: `"${row.title}" will become visible to students immediately.`,
+      title: "Approve this quiz?",
+      message: APPROVE_COPY(row.title),
       onConfirm: async () => {
         try {
           const updated = await reviewAcademyQuiz(row.id, "approve");
           setRows((prev) => prev.map((r) => (r.id === row.id ? { ...r, ...updated } : r)));
         } catch (err) {
-          alert(err.response?.data?.detail || "Failed to approve quiz.");
+          alert(errText(err));
         } finally {
           setConfirm(null);
         }
@@ -251,7 +273,8 @@ export default function AcademyQuizzes() {
     <div className="dashboard-wrapper">
       <h1 className="dashboard-title">Academy Quizzes</h1>
       <p style={{ color: "#6b7280", fontSize: 13, marginTop: -8, marginBottom: 16 }}>
-        Verify quizzes teachers submit before they go live to students.
+        Verify quizzes teachers send for review. Your verdict does not
+        change what students see — a quiz is live once its teacher assigns it.
       </p>
 
       <div style={{ display: "flex", gap: 8, marginBottom: 16, flexWrap: "wrap" }}>
@@ -280,6 +303,10 @@ export default function AcademyQuizzes() {
 
         {loading ? (
           <div className="approvals-empty">Loading…</div>
+        ) : failed ? (
+          <div className="approvals-empty" role="alert">
+            Couldn't load quizzes. Check your connection and <button type="button" onClick={load}>try again</button>.
+          </div>
         ) : rows.length === 0 ? (
           <div className="approvals-empty">No quizzes match these filters.</div>
         ) : (
