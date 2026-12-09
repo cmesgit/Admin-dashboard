@@ -32,10 +32,6 @@ import {
 import Toast from "../../components/Toast";
 import NewAcademyContentDialog from "./NewAcademyContentDialog";
 import "../../css/ContentStudio.css";
-// .mod-toast lives only in Moderator.css, and every route is a lazy chunk with
-// its own CSS — without this import the toast renders unstyled on a hard
-// refresh of this URL.
-import "../../css/Moderator.css";
 import "../../css/AcademyContent.css";
 
 const PAGE = 50;
