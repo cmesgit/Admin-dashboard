@@ -9,6 +9,7 @@
 
 import { useEffect, useState } from "react";
 import { getSkillSessions } from "../api/admin";
+import LoadFailedNotice, { loadFailed } from "../components/LoadFailedNotice";
 
 const STATUSES = [
   { key: "",          label: "All" },
@@ -65,10 +66,16 @@ const SkillSessionsAdmin = () => {
   useEffect(() => { load(status); }, [status]);
 
   const { sessions, counts } = data;
+  // getSkillSessions is safe()-wrapped: an outage returns { sessions: [],
+  // counts: {} } tagged __failed (kept on `data` by setData), which used to
+  // read as "All · 0 … Cancelled · 0" and "No sessions".
+  const failed = loadFailed(data);
 
   return (
     <div className="dashboard-wrapper">
       <h1 className="dashboard-title">Sessions</h1>
+
+      {failed && <LoadFailedNotice what="sessions" onRetry={() => load(status)} />}
 
       {/* Status count chips */}
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 16 }}>
@@ -84,7 +91,7 @@ const SkillSessionsAdmin = () => {
                 background: active ? "#4f6df515" : "#fff",
                 fontWeight: 600, fontSize: 13,
               }}>
-              {s.label} <span style={{ color: "#6b7280" }}>· {n}</span>
+              {s.label} {!failed && <span style={{ color: "#6b7280" }}>· {n}</span>}
             </button>
           );
         })}
@@ -94,7 +101,9 @@ const SkillSessionsAdmin = () => {
         {loading ? (
           <div className="dashboard-loading">Loading...</div>
         ) : sessions.length === 0 ? (
-          <div className="dashboard-loading">No sessions{status ? ` with status “${status}”` : ""}.</div>
+          <div className="dashboard-loading">
+            {failed ? "Sessions didn’t load." : `No sessions${status ? ` with status “${status}”` : ""}.`}
+          </div>
         ) : (
           <table className="adm-table adm-table--wide">
             <thead>

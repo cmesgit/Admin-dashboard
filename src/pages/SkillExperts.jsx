@@ -15,6 +15,7 @@ import {
 import { HOME_URL } from "../config/urls";
 import StatusBadge from "../components/StatusBadge";
 import ConfirmModal from "../components/ConfirmModal";
+import LoadFailedNotice, { loadFailed } from "../components/LoadFailedNotice";
 import "../css/Approvals.css"; // reuse .ap-modal / .ap-detail-grid
 
 const pill = (color) => ({
@@ -208,12 +209,15 @@ const SkillExperts = () => {
   const [busyId, setBusyId] = useState(null);
   const [msg, setMsg] = useState("");
   const [listing, setListing] = useState(false);
+  // getAdminExperts is safe()-wrapped: an outage returns [] tagged __failed,
+  // which used to read "0 of 0" / "No experts found."
+  const [failed, setFailed] = useState(false);
 
   const load = () => {
     setLoading(true);
     getAdminExperts()
-      .then((r) => setRows(Array.isArray(r) ? r : []))
-      .catch(() => setRows([]))
+      .then((r) => { setFailed(loadFailed(r)); setRows(Array.isArray(r) ? r : []); })
+      .catch(() => { setFailed(true); setRows([]); })
       .finally(() => setLoading(false));
   };
   useEffect(() => { load(); }, []);
@@ -265,6 +269,8 @@ const SkillExperts = () => {
         />
       )}
 
+      {failed && <LoadFailedNotice what="experts" onRetry={load} />}
+
       <div className="dashboard-card adm-table-card">
         <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", marginBottom: 12 }}>
           <input value={q} onChange={(e) => setQ(e.target.value)}
@@ -276,7 +282,7 @@ const SkillExperts = () => {
             <option value="advertised">Advertised</option>
             <option value="suspended">Suspended</option>
           </select>
-          <span className="adm-count">{view.length} of {rows.length}</span>
+          {!failed && <span className="adm-count">{view.length} of {rows.length}</span>}
           <button type="button" onClick={() => setListing(true)}
             style={{ padding: "8px 14px", cursor: "pointer", fontWeight: 600 }}>
             + List a teacher
@@ -286,7 +292,7 @@ const SkillExperts = () => {
         {loading ? (
           <div className="dashboard-loading">Loading...</div>
         ) : view.length === 0 ? (
-          <div className="dashboard-loading">No experts found.</div>
+          <div className="dashboard-loading">{failed ? "Experts didn’t load." : "No experts found."}</div>
         ) : (
           <table className="adm-table adm-table--wide">
             <thead>

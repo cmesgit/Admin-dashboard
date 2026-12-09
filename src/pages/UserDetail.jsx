@@ -5,6 +5,7 @@ import { getUser, updateUser, updateUserModerator, getUserSkillProfile, resendVe
 import { HOME_URL } from "../config/urls";
 import StatusBadge from "../components/StatusBadge";
 import ConfirmModal from "../components/ConfirmModal";
+import LoadFailedNotice, { loadFailed } from "../components/LoadFailedNotice";
 import "../css/UserDetail.css";
 
 const UserDetail = () => {
@@ -14,6 +15,11 @@ const UserDetail = () => {
   const [loading, setLoading] = useState(true);
   const [confirm, setConfirm] = useState(null);
   const [skill, setSkill] = useState(null);
+  // getUserSkillProfile is safe()-wrapped and its outage fallback is
+  // { is_expert: false, learner_sessions: [] } — which rendered as the false
+  // fact "Not a Skill-Dev expert". Only __failed tells the two apart.
+  const [skillFailed, setSkillFailed] = useState(false);
+  const [skillReloadKey, setSkillReloadKey] = useState(0);
   const [resendMsg, setResendMsg] = useState("");
   const [resending, setResending] = useState(false);
 
@@ -23,8 +29,14 @@ const UserDetail = () => {
       .then(setUser)
       .catch(() => setUser(null))
       .finally(() => setLoading(false));
-    getUserSkillProfile(id).then(setSkill).catch(() => setSkill(null));
   }, [id]);
+
+  useEffect(() => {
+    getUserSkillProfile(id)
+      .then((s) => { setSkillFailed(loadFailed(s)); setSkill(s); })
+      .catch(() => { setSkillFailed(true); setSkill(null); });
+  }, [id, skillReloadKey]);
+  const retrySkill = () => setSkillReloadKey((k) => k + 1);
 
   const doResend = async () => {
     if (!user?.email) return;
@@ -245,7 +257,9 @@ const UserDetail = () => {
           {/* Skill Dev — expert status */}
           <div className="dashboard-card">
             <h3>Skill Dev</h3>
-            {skill?.is_expert && skill.expert ? (
+            {skillFailed ? (
+              <LoadFailedNotice what="Skill Dev status" onRetry={retrySkill} className="lfn--inline" />
+            ) : skill?.is_expert && skill.expert ? (
               <div>
                 <div className="ud-field">
                   <label>Expert</label>
@@ -274,7 +288,9 @@ const UserDetail = () => {
           {/* Skill sessions (as learner) */}
           <div className="dashboard-card">
             <h3>Skill sessions</h3>
-            {skill?.learner_sessions?.length ? (
+            {skillFailed ? (
+              <LoadFailedNotice what="skill sessions" onRetry={retrySkill} className="lfn--inline" />
+            ) : skill?.learner_sessions?.length ? (
               <table className="ud-enroll-table">
                 <thead>
                   <tr><th>Expert</th><th>Status</th><th>Booked</th></tr>

@@ -8,6 +8,7 @@
 
 import { useEffect, useState } from "react";
 import { getGroupSessionAttendance } from "../api/admin";
+import LoadFailedNotice, { loadFailed } from "../components/LoadFailedNotice";
 
 const fmt = (val) => {
   if (!val) return "—";
@@ -34,12 +35,17 @@ const GroupSessionAttendance = () => {
   const [sessions, setSessions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [expanded, setExpanded] = useState(null);
+  // getGroupSessionAttendance is safe()-wrapped: an outage comes back as
+  // { sessions: [] } tagged __failed, which used to read "No group sessions yet."
+  const [failed, setFailed] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
+    setLoading(true);
     getGroupSessionAttendance()
-      .then((d) => setSessions(d.sessions || []))
+      .then((d) => { setFailed(loadFailed(d)); setSessions(d.sessions || []); })
       .finally(() => setLoading(false));
-  }, []);
+  }, [reloadKey]);
 
   return (
     <div className="dashboard-wrapper">
@@ -49,11 +55,13 @@ const GroupSessionAttendance = () => {
         to see who actually attended and for how long.
       </p>
 
+      {failed && <LoadFailedNotice what="group sessions" onRetry={() => setReloadKey((k) => k + 1)} />}
+
       <div className="dashboard-card adm-table-card">
         {loading ? (
           <div className="dashboard-loading">Loading…</div>
         ) : sessions.length === 0 ? (
-          <div className="dashboard-loading">No group sessions yet.</div>
+          <div className="dashboard-loading">{failed ? "Group sessions didn’t load." : "No group sessions yet."}</div>
         ) : (
           <table className="adm-table adm-table--wide">
             <thead>

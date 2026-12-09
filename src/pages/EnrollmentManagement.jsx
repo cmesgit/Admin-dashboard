@@ -8,6 +8,7 @@ import { useEffect, useMemo, useState } from "react";
 import { getEnrollments, actOnEnrollment } from "../api/admin";
 import StatusBadge from "../components/StatusBadge";
 import ConfirmModal from "../components/ConfirmModal";
+import LoadFailedNotice, { loadFailed } from "../components/LoadFailedNotice";
 
 const STATUSES = ["all", "ACTIVE", "EXPIRED", "REVOKED"];
 // Only these two are real Enrollment.status values the backend can filter
@@ -41,13 +42,16 @@ const EnrollmentManagement = () => {
   const [confirm, setConfirm] = useState(null);
   const [msg, setMsg]         = useState("");
   const [err, setErr]         = useState("");
+  // getEnrollments is safe()-wrapped: an outage returns { results: [] }, and
+  // only __failed tells that apart from "no enrollments" / a count of 0.
+  const [failed, setFailed]   = useState(false);
 
   const load = () => {
     setLoading(true);
     const backendStatus = BACKEND_STATUSES.includes(status) ? status : undefined;
     getEnrollments(backendStatus ? { status: backendStatus } : undefined)
-      .then((r) => setRows(asList(r)))
-      .catch(() => setRows([]))
+      .then((r) => { setFailed(loadFailed(r)); setRows(asList(r)); })
+      .catch(() => { setFailed(true); setRows([]); })
       .finally(() => setLoading(false));
   };
   useEffect(() => { load(); /* eslint-disable-next-line */ }, [status]);
@@ -87,6 +91,8 @@ const EnrollmentManagement = () => {
       {msg && <div style={{ color: "#16a34a", margin: "0 0 12px" }}>{msg}</div>}
       {err && <div style={{ color: "#dc2626", margin: "0 0 12px" }}>{err}</div>}
 
+      {failed && <LoadFailedNotice what="enrollments" onRetry={load} />}
+
       <div className="dashboard-card adm-table-card">
         <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", marginBottom: 12 }}>
           <input value={q} onChange={(e) => setQ(e.target.value)}
@@ -96,13 +102,13 @@ const EnrollmentManagement = () => {
             style={{ padding: "8px 12px", border: "1px solid #d7dbe0", borderRadius: 8 }}>
             {STATUSES.map((s) => <option key={s} value={s}>{s === "all" ? "All statuses" : s}</option>)}
           </select>
-          <span className="adm-count">{view.length}</span>
+          <span className="adm-count">{failed ? "—" : view.length}</span>
         </div>
 
         {loading ? (
           <div className="dashboard-loading">Loading...</div>
         ) : view.length === 0 ? (
-          <div className="dashboard-loading">No enrollments.</div>
+          <div className="dashboard-loading">{failed ? "Enrollments didn’t load." : "No enrollments."}</div>
         ) : (
           <table className="adm-table adm-table--wide">
             <thead>

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { getPayments, getPaymentConfig } from "../api/admin";
 import StatusBadge from "../components/StatusBadge";
+import LoadFailedNotice, { loadFailed } from "../components/LoadFailedNotice";
 import "../css/Payments.css";
 
 const formatDate = (d) =>
@@ -15,8 +16,21 @@ const Payments = () => {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState("");
+  // Both helpers are safe()-wrapped. getPaymentConfig's fallback is the FREE
+  // config, so without this an outage announced "The platform is free right
+  // now" — a false statement about money, not just an empty list.
+  const [configFailed, setConfigFailed] = useState(false);
+  const [ordersFailed, setOrdersFailed] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
-  useEffect(() => { getPaymentConfig().then(setConfig); }, []);
+  useEffect(() => {
+    getPaymentConfig().then((c) => {
+      const failed = loadFailed(c);
+      setConfigFailed(failed);
+      setConfig(failed ? null : c);
+      if (failed) setLoading(false);
+    });
+  }, [reloadKey]);
 
   // Only fetch gateway orders when a money-collecting gateway is active.
   const gatewayLive = config && config.collects_money && config.provider !== "manual_upi";
@@ -32,35 +46,43 @@ const Payments = () => {
       try {
         let page = 1;
         const pageSize = 100;
+        let failed = false;
         while (true) {
           const data = await getPayments({ ...baseParams, page, page_size: pageSize });
+          if (loadFailed(data)) { failed = true; break; }
           const results = data.results || [];
           all.push(...results);
           const count = typeof data.count === "number" ? data.count : all.length;
           if (results.length < pageSize || all.length >= count) break;
           page += 1;
         }
-        if (!cancelled) setOrders(all);
+        if (!cancelled) { setOrders(all); setOrdersFailed(failed); }
       } finally {
         if (!cancelled) setLoading(false);
       }
     })();
     return () => { cancelled = true; };
-  }, [config, gatewayLive, filter]);
+  }, [config, gatewayLive, filter, reloadKey]);
+
+  const retry = () => { setConfigFailed(false); setOrdersFailed(false); setReloadKey((k) => k + 1); };
 
   return (
     <div className="dashboard-wrapper">
       <h1 className="dashboard-title">Payments</h1>
 
+      {configFailed && <LoadFailedNotice what="the payment mode" onRetry={retry} />}
+
       {/* Current payment mode */}
       <div className="dashboard-card pay-mode-card">
         <div>
           <p className="pay-mode-label">Active payment mode</p>
-          <p className="pay-mode-value">{config ? config.label : "…"}</p>
+          <p className="pay-mode-value">{config ? config.label : configFailed ? "Unknown" : "…"}</p>
         </div>
-        <StatusBadge color={config?.collects_money ? "green" : "gray"}>
-          {config?.collects_money ? "Collecting money" : "No charge"}
-        </StatusBadge>
+        {config && (
+          <StatusBadge color={config.collects_money ? "green" : "gray"}>
+            {config.collects_money ? "Collecting money" : "No charge"}
+          </StatusBadge>
+        )}
       </div>
 
       {/* Free mode */}
@@ -97,12 +119,13 @@ const Payments = () => {
               <option value="FAILED">Failed</option>
             </select>
           </div>
+          {ordersFailed && <LoadFailedNotice what="payment orders" onRetry={retry} />}
           <div className="dashboard-card adm-table-card">
             <div className="adm-count">{orders.length} order{orders.length !== 1 ? "s" : ""}</div>
             {loading ? (
               <div className="dashboard-loading">Loading...</div>
             ) : orders.length === 0 ? (
-              <div className="dashboard-loading">No orders found.</div>
+              <div className="dashboard-loading">{ordersFailed ? "Orders didn’t load." : "No orders found."}</div>
             ) : (
               <table className="adm-table adm-table--wide">
                 <thead>

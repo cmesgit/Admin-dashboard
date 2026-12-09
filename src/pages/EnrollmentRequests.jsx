@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { getEnrollmentRequests, actOnEnrollmentRequest, getPaymentConfig, getCourseBatches } from "../api/admin";
 import StatusBadge from "../components/StatusBadge";
 import ConfirmModal from "../components/ConfirmModal";
+import LoadFailedNotice, { loadFailed } from "../components/LoadFailedNotice";
 import "../css/EnrollmentRequests.css";
 
 const formatDate = (d) =>
@@ -26,16 +27,25 @@ function ApproveModal({ req, onClose, onApproved }) {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
+  // getCourseBatches is safe()-wrapped: an outage returns [], and only
+  // __failed stops that reading as "No batches for this course yet".
+  const [batchesFailed, setBatchesFailed] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     let cancel = false;
     (async () => {
       if (!req.course_id) { setLoading(false); return; }
+      setLoading(true);
       const b = await getCourseBatches(req.course_id);
-      if (!cancel) { setBatches(Array.isArray(b) ? b : []); setLoading(false); }
+      if (!cancel) {
+        setBatchesFailed(loadFailed(b));
+        setBatches(Array.isArray(b) ? b : []);
+        setLoading(false);
+      }
     })();
     return () => { cancel = true; };
-  }, [req.course_id]);
+  }, [req.course_id, reloadKey]);
 
   const submit = async () => {
     setBusy(true); setErr("");
@@ -68,6 +78,8 @@ function ApproveModal({ req, onClose, onApproved }) {
 
         {loading ? (
           <div style={{ fontSize: "0.85rem", color: "#888", marginBottom: 16 }}>Loading batches…</div>
+        ) : batchesFailed ? (
+          <LoadFailedNotice what="this course’s batches" onRetry={() => setReloadKey((k) => k + 1)} className="lfn--inline" />
         ) : batches.length === 0 ? (
           <div style={{ fontSize: "0.82rem", color: "#888", marginBottom: 16 }}>
             No batches for this course yet. You can approve without one and assign later.
@@ -119,15 +131,28 @@ const EnrollmentRequests = () => {
   const [confirm, setConfirm] = useState(null);
   const [approveReq, setApproveReq] = useState(null);
   const [config, setConfig] = useState(null);
+  // getPaymentConfig is safe()-wrapped and its fallback is the FREE config, so
+  // an outage would announce "Free mode: enrollments are granted instantly" —
+  // a false claim. Only __failed tells the two apart.
+  const [configFailed, setConfigFailed] = useState(false);
+  // getEnrollmentRequests is NOT safe()-wrapped; it throws, and the catch used
+  // to render that as "0 requests / No requests."
+  const [requestsFailed, setRequestsFailed] = useState(false);
 
-  useEffect(() => { getPaymentConfig().then(setConfig); }, []);
+  const loadConfig = () =>
+    getPaymentConfig().then((c) => {
+      const failed = loadFailed(c);
+      setConfigFailed(failed);
+      setConfig(failed ? null : c);
+    });
+  useEffect(() => { loadConfig(); }, []);
 
   const fetchRequests = () => {
     setLoading(true);
     const params = statusFilter ? { status: statusFilter } : {};
     getEnrollmentRequests(params)
-      .then((data) => setRequests(data.results || []))
-      .catch(() => setRequests([]))
+      .then((data) => { setRequestsFailed(false); setRequests(data.results || []); })
+      .catch(() => { setRequestsFailed(true); setRequests([]); })
       .finally(() => setLoading(false));
   };
 
@@ -162,6 +187,8 @@ const EnrollmentRequests = () => {
     <div className="dashboard-wrapper">
       <h1 className="dashboard-title">Enrollment Requests</h1>
 
+      {configFailed && <LoadFailedNotice what="the payment mode" onRetry={loadConfig} />}
+
       {config && (
         <div className="er-mode-banner">
           {config.is_free
@@ -181,15 +208,17 @@ const EnrollmentRequests = () => {
         </select>
       </div>
 
+      {requestsFailed && <LoadFailedNotice what="enrollment requests" onRetry={fetchRequests} />}
+
       <div className="dashboard-card er-table-card">
         <div className="er-count">
-          {requests.length} request{requests.length !== 1 ? "s" : ""}
+          {requestsFailed ? "—" : `${requests.length} request${requests.length !== 1 ? "s" : ""}`}
         </div>
 
         {loading ? (
           <div className="er-empty">Loading...</div>
         ) : requests.length === 0 ? (
-          <div className="er-empty">No requests.</div>
+          <div className="er-empty">{requestsFailed ? "Requests didn’t load." : "No requests."}</div>
         ) : (
           <table className="er-table">
             <thead>
