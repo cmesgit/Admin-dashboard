@@ -44,6 +44,7 @@ import {
   Tag,
   Paperclip,
   Globe,
+  ShieldAlert,
 } from "lucide-react";
 import { getEnrollmentRequests } from "../api/admin";
 import { getAdminQueue } from "../api/admin_queue";
@@ -115,6 +116,7 @@ const navGroups = [
     items: [
       { to: "/skill-experts", icon: Users2, label: "Skill Experts" },
       { to: "/skill-sessions", icon: CalendarClock, label: "Sessions" },
+      { to: "/skill-strikes", icon: ShieldAlert, label: "Strikes", isNew: true },
       { to: "/skill-courses", icon: BookCheck, label: "Skill Courses" },
       { to: "/skill-cms", icon: ImageIcon, label: "Skill CMS" },
     ],

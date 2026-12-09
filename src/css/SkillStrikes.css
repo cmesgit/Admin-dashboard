@@ -1,0 +1,22 @@
+/* Skill Dev strikes screen (SkillStrikes.jsx). Layout only — colours resolve
+   through --admin-* tokens; badges, buttons, chips and the table reuse
+   .mod-badge / .mod-btn / .ns-chip / .adm-table. */
+.sst-rules { margin: -12px 0 18px; max-width: 760px; font-size: 13.5px; line-height: 1.55; color: var(--admin-body); }
+.sst-failed { margin: -8px 0 16px; padding: 10px 14px; border-radius: 8px; font-size: 13px;
+  background: var(--admin-danger-tint); color: var(--admin-danger); }
+.sst-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 20px; }
+.sst-stat { display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; }
+.sst-stat b { font-size: 22px; color: var(--admin-ink); font-family: var(--admin-font-display); }
+.sst-stat span { font-size: 12.5px; color: var(--admin-body); }
+.sst-controls { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-bottom: 18px; }
+.sst-h2 { font-size: 15px; font-weight: 700; color: var(--admin-ink); margin: 0 0 10px; }
+.sst-recordsHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  margin: 26px 0 10px; }
+.sst-recordsHead .sst-h2 { margin: 0; }
+.sst-empty { padding: 26px 20px; font-size: 13.5px; color: var(--admin-body-soft); }
+.sst-reason { margin-top: 3px; font-size: 12.5px; color: var(--admin-body-soft); }
+.sst-inline { margin-left: 8px; }
+.sst-action { text-align: right; white-space: nowrap; }
+.sst-action .mod-btn { display: inline-flex; align-items: center; gap: 6px; }
+.sst-waived td { color: var(--admin-body-soft); }
+.sst-confirmExtra { margin: -4px 0 14px; font-size: 13px; color: var(--admin-body); }
