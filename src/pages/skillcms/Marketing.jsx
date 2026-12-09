@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { getSkillMarketingBlocks, updateSkillMarketingBlock } from "../../api/admin";
 import ImageUploadField from "../../components/ImageUploadField";
+import LoadFailedNotice, { loadFailed } from "../../components/LoadFailedNotice";
 import { errText } from "../../utils/errText";
 import { buildBody } from "../../utils/buildBody";
 
@@ -125,17 +126,23 @@ function BlockCard({ block, onSaved, notify }) {
 const Marketing = ({ onAction }) => {
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
+  // getSkillMarketingBlocks is safe()-wrapped: an outage returns [] tagged
+  // __failed, which used to render the intro and then silently no blocks.
+  const [failed, setFailed] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
   const notify = (msg) => onAction && onAction(msg);
 
   useEffect(() => {
+    setLoading(true);
     getSkillMarketingBlocks().then((d) => {
+      setFailed(loadFailed(d));
       const list = Array.isArray(d) ? d : d.results || [];
       list.sort((a, b) => KEY_ORDER.indexOf(a.key) - KEY_ORDER.indexOf(b.key));
       setRows(list);
       setLoading(false);
     });
-  }, []);
+  }, [reloadKey]);
 
   const handleSaved = (updated) => {
     setRows((prev) => prev.map((r) => (r.key === updated.key ? updated : r)));
@@ -149,6 +156,7 @@ const Marketing = ({ onAction }) => {
         Edit the hero copy, "teach my craft" banner, and Hub landing text shown on the public
         /skill pages. Leave a block inactive to fall back to the built-in default copy.
       </p>
+      {failed && <LoadFailedNotice what="the marketing blocks" onRetry={() => setReloadKey((k) => k + 1)} />}
       {rows.map((block) => (
         <BlockCard key={block.key} block={block} onSaved={handleSaved} notify={notify} />
       ))}

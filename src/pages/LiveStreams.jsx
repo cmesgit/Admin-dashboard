@@ -4,6 +4,7 @@ import { Fragment, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Radio, Eye, MonitorPlay, AlertTriangle, ChevronDown, ChevronRight } from "lucide-react";
 import StatusBadge from "../components/StatusBadge";
+import LoadFailedNotice, { loadFailed } from "../components/LoadFailedNotice";
 import { getAdminStreams, getAdminWebhookEvents } from "../api/livestream";
 import "../css/LiveStreams.css";
 
@@ -25,6 +26,10 @@ function WebhookEventsPanel() {
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState("failed");
   const [expanded, setExpanded] = useState(null); // id of the row showing its full payload
+  // safe()-wrapped: an outage returns { data: [], counts: {} } tagged __failed,
+  // which used to read "0 total · 0 failed" — a false all-clear on webhooks.
+  const [failed, setFailed] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     let alive = true;
@@ -32,15 +37,17 @@ function WebhookEventsPanel() {
     getAdminWebhookEvents({ status: statusFilter })
       .then((d) => {
         if (!alive) return;
+        setFailed(loadFailed(d));
         setRows(d.data || []);
         setCounts(d.counts || {});
       })
       .finally(() => alive && setLoading(false));
     return () => { alive = false; };
-  }, [statusFilter]);
+  }, [statusFilter, reloadKey]);
 
   return (
     <>
+      {failed && <LoadFailedNotice what="webhook events" onRetry={() => setReloadKey((k) => k + 1)} />}
       <div className="ls-chips">
         {WEBHOOK_FILTERS.map((f) => (
           <button
@@ -51,16 +58,18 @@ function WebhookEventsPanel() {
             {f.label}
           </button>
         ))}
-        <span className="ls-webhook-counts">
-          {counts.total ?? 0} total · {counts.unprocessed ?? 0} unprocessed · {counts.failed ?? 0} failed
-        </span>
+        {!failed && (
+          <span className="ls-webhook-counts">
+            {counts.total ?? 0} total · {counts.unprocessed ?? 0} unprocessed · {counts.failed ?? 0} failed
+          </span>
+        )}
       </div>
 
       <div className="dashboard-card adm-table-card">
         {loading ? (
           <div className="dashboard-loading">Loading…</div>
         ) : rows.length === 0 ? (
-          <div className="dashboard-loading">No webhook events match this filter.</div>
+          <div className="dashboard-loading">{failed ? "Webhook events didn’t load." : "No webhook events match this filter."}</div>
         ) : (
           <table className="adm-table adm-table--wide">
             <thead>
@@ -126,12 +135,15 @@ const LiveStreams = () => {
   const [filter, setFilter] = useState("all");
   const [tab, setTab] = useState("streams");
   const navigate = useNavigate();
+  // getAdminStreams is safe()-wrapped: an outage returns { data: [] } tagged
+  // __failed, which used to read "No streams to show."
+  const [failed, setFailed] = useState(false);
 
   const load = (f) => {
     setLoading(true);
     getAdminStreams(f)
-      .then((d) => setRows(d.data || []))
-      .catch(() => setRows([]))
+      .then((d) => { setFailed(loadFailed(d)); setRows(d.data || []); })
+      .catch(() => { setFailed(true); setRows([]); })
       .finally(() => setLoading(false));
   };
   useEffect(() => { load(filter); }, [filter]);
@@ -176,11 +188,13 @@ const LiveStreams = () => {
             ))}
           </div>
 
+          {failed && <LoadFailedNotice what="streams" onRetry={() => load(filter)} />}
+
           <div className="dashboard-card adm-table-card">
             {loading ? (
               <div className="dashboard-loading">Loading…</div>
             ) : rows.length === 0 ? (
-              <div className="dashboard-loading">No streams to show.</div>
+              <div className="dashboard-loading">{failed ? "Streams didn’t load." : "No streams to show."}</div>
             ) : (
               <table className="adm-table adm-table--wide">
                 <thead>

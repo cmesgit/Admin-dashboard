@@ -18,6 +18,7 @@ import ImageUploadField from "../../components/ImageUploadField";
 import HtmlToolbar from "../../components/HtmlToolbar";
 import RichTextEditor from "../../components/RichTextEditor";
 import BlogCardPreview from "./preview/BlogCardPreview";
+import LoadFailedNotice, { loadFailed } from "../../components/LoadFailedNotice";
 import BlogBodyPreview from "./preview/BlogBodyPreview";
 import PlacementBadge from "./preview/PlacementBadge";
 import SeoPreview from "./preview/SeoPreview";
@@ -194,12 +195,18 @@ const BlogEditor = () => {
   // fetched once (not per-keystroke); a stale list just means a brand-new
   // tag from elsewhere isn't suggested yet, no real cost to that staleness.
   const [tagSuggestions, setTagSuggestions] = useState([]);
+  // getContentTags is safe()-wrapped: an outage returns [] tagged __failed,
+  // which silently looked like "no existing tags" — and nudges an author into
+  // inventing near-duplicates of tags that do exist.
+  const [tagsFailed, setTagsFailed] = useState(false);
+  const [tagsKey, setTagsKey] = useState(0);
   useEffect(() => {
     getContentTags().then((d) => {
+      setTagsFailed(loadFailed(d));
       const list = Array.isArray(d) ? d : d.results || [];
       setTagSuggestions(list.map((t) => t.name).filter(Boolean));
     });
-  }, []);
+  }, [tagsKey]);
 
   // Other locales of THIS post, for the locale tab strip below. The admin
   // detail endpoint (BlogPostAdminSerializer) doesn't carry a `translations`
@@ -208,16 +215,23 @@ const BlogEditor = () => {
   // field/round-trip shape just for this editor.
   const [translationSiblings, setTranslationSiblings] = useState([]);
   const [duplicatingTranslation, setDuplicatingTranslation] = useState(false);
+  // getContentBlogs is safe()-wrapped: on an outage the empty sibling list
+  // read as "this post has no translation" and offered "Add Hindi
+  // translation" for a post that may already have one.
+  const [siblingsFailed, setSiblingsFailed] = useState(false);
+  const [siblingsKey, setSiblingsKey] = useState(0);
   useEffect(() => {
+    setSiblingsFailed(false);
     if (!post?.translation_group) { setTranslationSiblings([]); return; }
     let cancelled = false;
     getContentBlogs({ translation_group: post.translation_group }).then((d) => {
       if (cancelled) return;
+      setSiblingsFailed(loadFailed(d));
       const list = Array.isArray(d) ? d : d.results || [];
       setTranslationSiblings(list.filter((r) => r.id !== post.id));
     });
     return () => { cancelled = true; };
-  }, [post?.translation_group, post?.id]);
+  }, [post?.translation_group, post?.id, siblingsKey]);
 
   const addHindiTranslation = async () => {
     if (!post || duplicatingTranslation) return;
@@ -748,7 +762,13 @@ const BlogEditor = () => {
             <span className={`mod-badge ${STATUS_PAL[status] || "pal-gray"}`}>{status}</span>
           </div>
           {id && post && (
-            translationSiblings.length > 0 ? (
+            siblingsFailed ? (
+              <LoadFailedNotice
+                className="lfn--inline"
+                what="this post's translations"
+                onRetry={() => setSiblingsKey((k) => k + 1)}
+              />
+            ) : translationSiblings.length > 0 ? (
               <div className="blog-editor-locale-tabs">
                 <button
                   type="button"
@@ -1118,6 +1138,13 @@ const BlogEditor = () => {
             <CardHead icon={Tag} label="Tags" cardKey="tags" collapsed={collapsed} onToggle={toggleCard} />
             {!collapsed.tags && (
               <>
+                {tagsFailed && (
+                  <LoadFailedNotice
+                    className="lfn--inline"
+                    what="existing tags"
+                    onRetry={() => setTagsKey((k) => k + 1)}
+                  />
+                )}
                 <TagChipInput value={form.tags} onChange={(v) => setForm((f) => ({ ...f, tags: v }))} placeholder="Type a tag, press Enter…" suggestions={tagSuggestions} />
                 <label className="cm-check" style={{ marginTop: 10 }}>
                   <input type="checkbox" checked={form.is_featured} onChange={set("is_featured")} />
