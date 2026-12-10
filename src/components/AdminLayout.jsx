@@ -1,3 +1,10 @@
+/*
+ * The admin console's frame: sidebar navigation, header and page outlet.
+ *
+ * It also loads the badge counts shown in the sidebar (review queues,
+ * enrolment requests, support tickets and so on) from the admin APIs
+ * imported below, so every page gets them without loading them itself.
+ */
 import { lazy, Suspense, useEffect, useState } from "react";
 import { NavLink, Outlet, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
@@ -160,10 +167,10 @@ const navGroups = [
 // GlobalSettings.content_studio_enabled is on; with the flag off the eight-tab
 // panel at /content is what renders, exactly as today.
 //
-// ⚠ Every destination below is deliberately an existing route for now. Later
+// Note: Every destination below is deliberately an existing route for now. Later
 // phases replace the screens behind them one at a time; keeping the old URLs
 // alive is what lets that happen without breaking bookmarks mid-rebuild.
-// ⚠ `soon: true` used to mark a destination whose screen was not built yet:
+// Note: `soon: true` used to mark a destination whose screen was not built yet:
 // dimmed, tagged "Soon", and NOT navigating. Pointing such a row at
 // /content?tab=<something ContentPanel doesn't know> would have silently
 // fallen back to Blog Posts — the nav would look complete while entries
@@ -291,7 +298,7 @@ const AdminLayout = () => {
   // because that file is generated from shared/src and editing it here would
   // be reverted by the next sync.
   const studioOn = !!user?.feature_flags?.content_studio_enabled;
-  // ⚠ Like content_studio_enabled, this is frozen at login — AuthContext
+  // Note: Like content_studio_enabled, this is frozen at login — AuthContext
   // restores `user` from localStorage and never refetches /accounts/me/. An
   // admin who flips the flag sees no new nav row until they sign out and in.
   const quizHubOn = !!user?.feature_flags?.public_quiz_hub_enabled;

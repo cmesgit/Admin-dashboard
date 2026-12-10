@@ -1,7 +1,7 @@
 import { createSaveQueue, mergeSectionEdits as mergeSections } from "../../utils/draftSaveQueue";
 // The site-pages split editor (design_handoff_content_studio Phase 5).
 //
-// ⚠ Written from scratch. The handoff bundle ships a `PageEditor.jsx` scaffold
+// Note: Written from scratch. The handoff bundle ships a `PageEditor.jsx` scaffold
 // built around an invented `ContentDraft` shape and a flat `sections[].fields{}`
 // bag; the real data is a `HomeContentBlock` row per section plus a separate
 // `HomeSectionOrder` row for order/visibility, and drafts are per-author on the

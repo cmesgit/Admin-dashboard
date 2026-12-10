@@ -18,7 +18,7 @@ export const updateLiveRules = async (patch) => (await api.patch("/admin/setting
 /* ── Live session stats (4 top stat cards) ──
    03-FRONTEND.md calls for a `/admin/live-sessions/stats/` endpoint (rooms
    live now, participants today, bytes pending expiry, remote-assist count).
-   NOT IMPLEMENTED ON THE BACKEND YET — it wasn't part of the Phase 1 backend
+   Not implemented on the backend yet — it wasn't part of the Phase 1 backend
    build (see sessions_app/urls.py: no such route exists). Calling it will
    404. getLiveSessionStats() therefore swallows any failure and resolves to
    `null` so the page can render a "—" placeholder instead of fabricating

@@ -54,7 +54,7 @@ const SectionFloaters = ({ section, slots = [], onNotify, blockId, displaySettin
   const [reloadKey, setReloadKey] = useState(0);
   const reload = useCallback(() => setReloadKey((k) => k + 1), []);
 
-  // ⚠ The cancel flag is created inside each effect run, never as a ref —
+  // Note: The cancel flag is created inside each effect run, never as a ref —
   // StrictMode runs the effect twice on mount and a ref would keep the first
   // cleanup's `false` forever, sticking this panel on "Loading…".
   useEffect(() => {

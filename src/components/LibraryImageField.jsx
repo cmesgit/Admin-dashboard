@@ -5,7 +5,7 @@
 //
 // Why this exists rather than just `ImageUploadField`:
 //
-// `Course.thumbnail` is the most load-bearing picture on the public site. The
+// `Course.thumbnail` is the most important picture on the public site. The
 // /courses catalog reads it directly, and the homepage's featured grid prefers
 // it ahead of the showcase card's own image. Until now the only way to set it
 // was a raw <input type="file">, so course artwork never entered the media

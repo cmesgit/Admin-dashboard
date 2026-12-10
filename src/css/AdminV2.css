@@ -4,11 +4,11 @@
  * Loaded only when GlobalSettings.admin_v2_enabled is on; with the flag off
  * AdminLayout renders the existing sidebar and none of this applies.
  *
- * ⚠ Every colour resolves through an --admin-* custom property. The dark half
+ * Note: Every colour resolves through an --admin-* custom property. The dark half
  * of the palette (--admin-nav-*) was added in src/css/index.css for exactly
  * this file. No literal hex here — see CLAUDE.md, Content Studio rule 1.
  *
- * ⚠ This file is imported by AdminLayout, which every route renders inside,
+ * Note: This file is imported by AdminLayout, which every route renders inside,
  * so it is NOT subject to the per-route lazy-chunk trap that leaves screens
  * unstyled on a hard refresh (CLAUDE.md rule 9 / academy rule 9).
  */
@@ -353,7 +353,7 @@
    horizontal strip above the content, so the content keeps the full width.
    The area tabs already scroll horizontally.
 
-   ⚠ 1024px, NOT a round 900 — it must match .admin-sidebar's own breakpoint
+   Note: 1024px, NOT a round 900 — it must match .admin-sidebar's own breakpoint
    in AdminLayout.css:278. Several admin screens (the question review queue,
    the page editor, the menu and ticker editors) are laid out assuming the
    full viewport once the sidebar is gone; keeping a 236px column alive

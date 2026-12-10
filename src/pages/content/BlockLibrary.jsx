@@ -2,7 +2,7 @@
  * /content/blocks — the artboard's "Reusable blocks" screen.
  * design_handoff_admin_counsellor, Admin v2 Phase 5.
  *
- * ⚠ THIS NEEDED NO BACKEND, AND THAT IS THE FINDING — not a shortcut.
+ * Note: This needed no backend, and that is the finding — not a shortcut.
  * The artboard's BLOCKS entry is a *catalogue of block TYPES* you can put on
  * a page (`B('Banner', 'banner', 'Big heading, a line of text and a button.')`),
  * not a store of saved block instances. Those types already exist: thirteen
@@ -10,7 +10,7 @@
  * `blocks/blockMeta.js`. A model would have added a second, competing
  * vocabulary for something the editor already knows.
  *
- * ⚠ IT READS THE REAL SOURCE. `ADDABLE_TYPES` and `BLOCK_META` are the same
+ * Note: It reads the real source. `ADDABLE_TYPES` and `BLOCK_META` are the same
  * constants the post editor builds its insert menu from, so this page cannot
  * drift from what the editor actually offers — add a block type and it
  * appears here with no edit. Hard-coding the list would have guaranteed the

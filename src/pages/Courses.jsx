@@ -1,3 +1,12 @@
+/*
+ * Admin Courses screen: the whole academic catalogue in one place.
+ *
+ * Boards contain courses, courses contain subjects, subjects contain
+ * chapters. The same screen also manages batches, assigns teachers to
+ * subjects (one at a time or in bulk), and shows a batch's progress and
+ * roster. Every call goes through api/admin.js; the modals near the top of
+ * this file are the forms for each of those actions.
+ */
 import { useEffect, useState, useCallback, useMemo } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import {
@@ -1493,7 +1502,7 @@ const Courses = () => {
   // competitive course has no board, and that helper is the one that leaves
   // nav.board NULL instead of {id: undefined}.
   //
-  // ⚠ No "already ran" ref here, deliberately. StrictMode invokes an effect
+  // Note: No "already ran" ref here, deliberately. StrictMode invokes an effect
   // twice on mount: a ref set on the first run makes the second run bail,
   // while the first run's async continuation is stopped by its own cleanup
   // setting `cancelled`. The two guards cancel each other out and the deep

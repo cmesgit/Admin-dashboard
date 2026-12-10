@@ -14,12 +14,12 @@ import { courseCardPreview, validateCourseCard } from "../../utils/courseCardEdi
 // Course cards is a lazy route: load its backdrop and action styles here so
 // opening the form never depends on visiting another modal screen first.
 import "../../css/ConfirmModal.css";
-// ⚠ The cm-* classes this form is built from live here. The old Showcase
+// Note: The cm-* classes this form is built from live here. The old Showcase
 // screen got this stylesheet from ContentPanel, its parent; CourseCards does
 // not, so without this the whole form renders unstyled and inline instead of
 // as a card. Imported by the component that needs it, not by a parent, so it
 // cannot be lost again by a move.
-// ⚠ BOTH sheets, and in this order. Content.css's own header says the base
+// Note: BOTH sheets, and in this order. Content.css's own header says the base
 // cm-form-card / cm-field / cm-row rules live in Courses.css; Content.css only
 // adds the --with-preview and --split modifiers on top. The old Showcase
 // screen happened to get Courses.css from another route's chunk, so the form

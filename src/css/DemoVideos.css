@@ -1,10 +1,10 @@
 /* /content/demo-videos — landing-page demo clips.
  *
- * ⚠ Imports Content.css for `.mod-toast`: every route is its own lazy CSS
+ * Note: Imports Content.css for `.mod-toast`: every route is its own lazy CSS
  * chunk, so a screen rendering <Toast> without pulling in the file that
  * defines it shows an UNSTYLED toast on a hard refresh.
  *
- * ⚠ Colours resolve through --admin-* tokens. No literal hex.
+ * Note: Colours resolve through --admin-* tokens. No literal hex.
  */
 @import "./Content.css";
 

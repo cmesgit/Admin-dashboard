@@ -9,9 +9,9 @@
 // injected as a *string* into the reader/preview iframe's srcDoc; there is no
 // bundler on the other side of that boundary.
 //
-// ── Two rules that are load-bearing ──────────────────────────────────────
+// ── Two rules that are essential ──────────────────────────────────────
 //
-// 1. NO VIEWPORT-HEIGHT UNITS. Not vh, svh, lvh, dvh, vmin or vmax — anywhere,
+// 1. No viewport-height units. Not vh, svh, lvh, dvh, vmin or vmax — anywhere,
 //    ever. `neutralizeViewportUnits` (BlogDetail.jsx:55-61) rewrites those to
 //    px, but it only runs over the *body* markup; this sheet is injected into
 //    <head>, downstream of it. Inside an auto-height iframe driven by a

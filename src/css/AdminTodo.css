@@ -1,10 +1,10 @@
 /* Admin v2 Home — the "things waiting for you" queue.
  * design_handoff_admin_counsellor Phase 2.
  *
- * ⚠ Every colour resolves through an --admin-* custom property (CLAUDE.md,
+ * Note: Every colour resolves through an --admin-* custom property (CLAUDE.md,
  * Content Studio rule 1). No literal hex.
  *
- * ⚠ This screen is a lazy route chunk, so it imports its own CSS — the
+ * Note: This screen is a lazy route chunk, so it imports its own CSS — the
  * lazy-chunk trap (CLAUDE.md rule 9 / academy rule 9) means a screen that
  * relies on another route's stylesheet renders unstyled on a hard refresh.
  */

@@ -1,7 +1,7 @@
 // Question labels — the rails the public Quiz Hub is filtered by
 // (design_handoff_public_quiz_hub Phase 3).
 //
-// THE POINT OF THIS SCREEN, because it is not the obvious one: the importer
+// The point of this screen, because it is not the obvious one: the importer
 // already tagged every question (0 untagged across 3,793 rows), so this is
 // not where classification happens. What it controls is whether a subject
 // APPEARS on the public page at all.
@@ -13,7 +13,7 @@
 // Mathematics and English have no questions yet, and turning one on when
 // content lands must not need a deploy.
 //
-// ⚠ `live` is a FLOOR, NOT AN OVERRIDE. The server degrades a `live` tag with
+// Note: `live` is a floor, not an override. The server degrades a `live` tag with
 // no publishable questions back to `soon` and reports the disagreement as
 // `status_downgraded`. An admin cannot make an empty chip clickable — that
 // would open an empty grid, which is exactly the lie this page exists to
@@ -78,7 +78,7 @@ const QuestionLabels = () => {
     setLoading(true);
     try {
       const data = await getQuestionTags();
-      // ⚠ This endpoint is UNPAGINATED and returns a bare array — the bank
+      // Note: This endpoint is UNPAGINATED and returns a bare array — the bank
       // list next door returns an envelope. Normalise for both anyway.
       setRows(Array.isArray(data) ? data : data?.results || []);
       setError("");

@@ -1,6 +1,6 @@
 // Redirects (design_handoff_admin_counsellor, Admin v2 Phase 5).
 //
-// ⚠ The prefix is /content/admin/… on top of apiClient's /api base — NOT
+// Note: The prefix is /content/admin/… on top of apiClient's /api base — NOT
 // /admin/content/…, which resolves to nothing. Same trap the rest of the
 // Studio API files call out.
 import api from "./apiClient";

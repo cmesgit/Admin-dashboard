@@ -4,7 +4,7 @@
 // backend already groups by day (empty days come back too, so the grid never
 // has to invent its own gaps).
 //
-// ⚠ Only posts and current affairs can be scheduled. They are the only two
+// Note: Only posts and current affairs can be scheduled. They are the only two
 // models carrying `publish_at`; the six StatusedContentModel ones have a
 // status but no publish time, so they can be drafts or in review but never
 // "going live on Tuesday". The empty state says so rather than implying the

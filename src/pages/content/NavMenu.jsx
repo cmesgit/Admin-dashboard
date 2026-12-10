@@ -6,7 +6,7 @@
 // means it cannot be curated: no hiding, no reordering, and nothing at all
 // for "Skill & Career", which was hardcoded in the public app's Navbar.jsx.
 //
-// ⚠ REPLACE, PER COLUMN. A column with no active links keeps the derived
+// Note: Replace, per column. A column with no active links keeps the derived
 // menu exactly as it is today. Add one link and you own that column
 // outright. The screen has to SAY that at the point of decision, because the
 // moment of taking over is invisible otherwise — hence "Take over" rather
@@ -14,7 +14,7 @@
 // what's showing now", which copies the live menu into editable rows so the
 // first edit is a small one instead of retyping a correct menu.
 //
-// ⚠ Moderator.css is imported ON PURPOSE — `.mod-toast` is defined only
+// Note: Moderator.css is imported ON PURPOSE — `.mod-toast` is defined only
 // there, and every route is its own lazy chunk (see LiveTicker.jsx).
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GripVertical, Menu } from "lucide-react";

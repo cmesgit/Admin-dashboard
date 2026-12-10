@@ -1,4 +1,4 @@
-/* ⚠ The table base rules live in index.css as `.adm-table` — the single
+/* Note: The table base rules live in index.css as `.adm-table` — the single
    definition for every data table in this console. This screen renders
    `.adm-table-card` / `.adm-count` / `.adm-table`; only the rules unique to
    it remain below (`.users-row` hover/click affordances). Do not re-add a

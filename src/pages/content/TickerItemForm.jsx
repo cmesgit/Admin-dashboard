@@ -38,7 +38,7 @@ const fromRow = (row) => {
   return {
     ...blank, ...row,
     slots: row.slots?.length ? row.slots : [],
-    // ⚠ isoToLocalInput, never `toISOString().slice(0, 10)` — that converts to
+    // Note: isoToLocalInput, never `toISOString().slice(0, 10)` — that converts to
     // UTC first, so any IST time before 05:30 shows the previous day.
     starts_at: isoToLocalInput(row.starts_at),
     ends_at: isoToLocalInput(row.ends_at),
@@ -154,7 +154,7 @@ const TickerItemForm = ({ initial, busy, error, onCancel, onSubmit, onDirtyChang
       pinned: f.pinned,
       starts_at: announcementStart(f.starts_at, isEdit),
       ends_at: localInputToIso(f.ends_at),   // null clears it
-      // ⚠ New items are forced to DRAFT. `StatusedContentModel.status`
+      // Note: New items are forced to DRAFT. `StatusedContentModel.status`
       // defaults to PUBLISHED and `starts_at` to now, so without this one
       // Save would put a card on the homepage instantly, with no confirm
       // step anywhere. Editing never sends status — the row's own switch

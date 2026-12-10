@@ -5,7 +5,7 @@
 // the four objects an exam actually needs lived on four screens across two
 // sections of the dashboard, in no stated order.
 //
-// ⚠ Three things make an exam that looks created but is invisible to every
+// Note: Three things make an exam that looks created but is invisible to every
 // visitor, and all three are silent. This form names each one where the
 // decision is made rather than after the fact:
 //

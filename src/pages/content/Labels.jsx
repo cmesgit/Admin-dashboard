@@ -6,7 +6,7 @@
 // the navbar and the catalog for a cosmetic win, and no single migration owns
 // both apps.
 //
-// ⚠ CourseCategory.group is load-bearing: the `competitive` group is what puts
+// Note: CourseCategory.group is essential: the `competitive` group is what puts
 // the seven competitive exams in the navbar at all. The server refuses a merge
 // across groups and a delete that would empty one; this screen surfaces those
 // refusals rather than hiding them behind a generic error.

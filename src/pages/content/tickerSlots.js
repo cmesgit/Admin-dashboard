@@ -7,7 +7,7 @@
 // `where` is plain language on purpose — "hero" means nothing to an admin
 // deciding where a notice should appear.
 //
-// ⚠ `built` is why this exists rather than a bare list of ids. The eight
+// Note: `built` is why this exists rather than a bare list of ids. The eight
 // slots ship before the eight surfaces do, so an admin could tick "Homepage
 // hero", save, switch the item on and see absolutely nothing happen, with
 // nowhere to find out why. The server deliberately ACCEPTS every slot —

@@ -3,12 +3,12 @@
    Explore community verification, admin side.
    Spec: shiksha-backend/docs/EXPLORE_VERIFICATION.md §5.
 
-   ⚠ Every colour resolves through --admin-*, declared in src/css/index.css.
+   Note: Every colour resolves through --admin-*, declared in src/css/index.css.
    This app has its own token system and the teacher/student
    shared/tokens.css must never be referenced from here, or vice versa.
    Nothing below is a literal hex.
 
-   ⚠ Icons are lucide-react. This app has no react-icons dependency and
+   Note: Icons are lucide-react. This app has no react-icons dependency and
    importing it fails the build outright.
    ───────────────────────────────────────────────────────────────────────────── */
 

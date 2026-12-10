@@ -6,7 +6,7 @@
  * count, handler and flag is passed down from AdminLayout, which keeps the
  * single badge-fetching effect both chromes share.
  *
- * ⚠ DELIBERATELY NOT BUILT HERE, though the artboard shows them. Each is a
+ * Note: Deliberately not built here, though the artboard shows them. Each is a
  * net-new feature, not navigation, and a decorative version of any of them
  * would make the console claim something that isn't true:
  *
