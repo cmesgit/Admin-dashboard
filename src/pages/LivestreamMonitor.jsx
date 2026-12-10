@@ -8,6 +8,7 @@ import { ArrowLeft, Eye, Radio, Send, Activity, Wifi, Users } from "lucide-react
 import StatusBadge from "../components/StatusBadge";
 import ConfirmModal from "../components/ConfirmModal";
 import Toast from "../components/Toast";
+import LoadFailedNotice, { loadFailed } from "../components/LoadFailedNotice";
 import {
   getAdminStreams,
   getAdminStream,
@@ -41,28 +42,40 @@ const fmtDuration = (secs) => {
 function MonitorGrid() {
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
+  // getAdminStreams is safe()-wrapped: an outage returns { data: [] } tagged
+  // __failed, which used to read "No streams are live right now." On a failed
+  // poll we KEEP the previous rows (stale but true a moment ago) and show the
+  // notice; the next successful poll replaces the rows and clears it.
+  const [failed, setFailed] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
   const navigate = useNavigate();
 
   useEffect(() => {
     let alive = true;
     const load = () =>
       getAdminStreams("live")
-        .then((d) => alive && setRows(d.data || []))
-        .catch(() => alive && setRows([]))
+        .then((d) => {
+          if (!alive) return;
+          if (loadFailed(d)) { setFailed(true); return; }
+          setFailed(false);
+          setRows(d.data || []);
+        })
+        .catch(() => alive && setFailed(true))
         .finally(() => alive && setLoading(false));
     load();
     const t = setInterval(load, 8000); // live grid refresh
     return () => { alive = false; clearInterval(t); };
-  }, []);
+  }, [reloadKey]);
 
   return (
     <div className="dashboard-wrapper">
       <h1 className="dashboard-title">Livestream Monitor</h1>
+      {failed && <LoadFailedNotice what="live streams" onRetry={() => setReloadKey((k) => k + 1)} />}
       {loading ? (
         <div className="dashboard-loading">Loading live streams…</div>
       ) : rows.length === 0 ? (
         <div className="dashboard-card" style={{ textAlign: "center", padding: 40, color: "#6b7280" }}>
-          No streams are live right now.
+          {failed ? "Live streams didn’t load." : "No streams are live right now."}
         </div>
       ) : (
         <div className="lm-grid">

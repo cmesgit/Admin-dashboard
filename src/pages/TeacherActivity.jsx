@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Radio, BookCheck, Upload, ListChecks, CalendarClock } from "lucide-react";
 import { getTeacherActivity } from "../api/admin";
+import LoadFailedNotice, { loadFailed } from "../components/LoadFailedNotice";
 import "../css/NewScreens.css";
 
 const RANGES = [
@@ -31,22 +32,28 @@ const TeacherActivity = () => {
   const [data, setData] = useState({ kpis: {}, feed: [] });
   const [loading, setLoading] = useState(true);
   const [range, setRange] = useState("7d");
+  // getTeacherActivity is safe()-wrapped: an outage returns { kpis: {}, feed: [] },
+  // which rendered as five zero KPIs and "No activity in this period". Only
+  // __failed tells that apart from a genuinely quiet week.
+  const [failed, setFailed] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     setLoading(true);
     getTeacherActivity(range)
-      .then(setData)
-      .catch(() => setData({ kpis: {}, feed: [] }))
+      .then((d) => { setFailed(loadFailed(d)); setData(d); })
+      .catch(() => { setFailed(true); setData({ kpis: {}, feed: [] }); })
       .finally(() => setLoading(false));
-  }, [range]);
+  }, [range, reloadKey]);
 
   const k = data.kpis || {};
+  const n = (v) => (failed ? "—" : v ?? 0);
   const kpiCards = [
-    { label: "Live classes", value: k.live_classes ?? 0, color: "#4f6df5" },
-    { label: "Chapters covered", value: k.chapters_covered ?? 0, color: "#2f9d42" },
-    { label: "Skill sessions", value: k.skill_sessions ?? 0, sub: rupees(k.skill_amount), subColor: "#0f766e", color: "#1abc9c" },
-    { label: "Content uploads", value: k.uploads ?? 0, color: "#9b59b6" },
-    { label: "Quizzes created", value: k.quizzes ?? 0, color: "#e67e22" },
+    { label: "Live classes", value: n(k.live_classes), color: "#4f6df5" },
+    { label: "Chapters covered", value: n(k.chapters_covered), color: "#2f9d42" },
+    { label: "Skill sessions", value: n(k.skill_sessions), sub: failed ? null : rupees(k.skill_amount), subColor: "#0f766e", color: "#1abc9c" },
+    { label: "Content uploads", value: n(k.uploads), color: "#9b59b6" },
+    { label: "Quizzes created", value: n(k.quizzes), color: "#e67e22" },
   ];
 
   return (
@@ -59,6 +66,8 @@ const TeacherActivity = () => {
           ))}
         </div>
       </div>
+
+      {failed && <LoadFailedNotice what="teacher activity" onRetry={() => setReloadKey((x) => x + 1)} />}
 
       <div className="ns-kpi-row">
         {kpiCards.map((c) => (
@@ -75,7 +84,7 @@ const TeacherActivity = () => {
         {loading ? (
           <div className="dashboard-loading">Loading…</div>
         ) : data.feed.length === 0 ? (
-          <p className="ns-muted">No activity in this period.</p>
+          <p className="ns-muted">{failed ? "Activity didn’t load." : "No activity in this period."}</p>
         ) : (
           <div className="ns-feed">
             {data.feed.map((f, i) => {

@@ -24,6 +24,7 @@ import {
 import StatusBadge from "../components/StatusBadge";
 import ConfirmModal from "../components/ConfirmModal";
 import Toast from "../components/Toast";
+import LoadFailedNotice, { loadFailed } from "../components/LoadFailedNotice";
 import { errText } from "../utils/errText";
 import "../css/UserDetail.css";
 import "../css/Students.css";
@@ -63,6 +64,12 @@ const StudentDetail = () => {
   const [confirm, setConfirm] = useState(null);
   const [toast, setToast] = useState("");
   const [batchesByCourse, setBatchesByCourse] = useState({});
+  // getCourseBatches is safe()-wrapped: an outage returns [], and only
+  // __failed tells that apart from "this course has no batches". Without it
+  // the picker found no option for the enrolled batch and displayed
+  // "Course-wide (no batch)" — a false statement, one click from a real move.
+  const [batchesFailedFor, setBatchesFailedFor] = useState(() => new Set());
+  const [batchReloadKey, setBatchReloadKey] = useState(0);
   const toastTimer = useRef(null);
 
   const fireToast = (msg) => {
@@ -99,9 +106,12 @@ const StudentDetail = () => {
     if (!student?.enrollments?.length) return;
     const ids = [...new Set(student.enrollments.map((e) => e.course_id))];
     Promise.all(
-      ids.map((cid) => getCourseBatches(cid).then((b) => [cid, b || []]))
-    ).then((pairs) => setBatchesByCourse(Object.fromEntries(pairs)));
-  }, [student?.enrollments]);
+      ids.map((cid) => getCourseBatches(cid).then((b) => [cid, b || [], loadFailed(b)]))
+    ).then((rows) => {
+      setBatchesByCourse(Object.fromEntries(rows.map(([cid, b]) => [cid, b])));
+      setBatchesFailedFor(new Set(rows.filter((r) => r[2]).map(([cid]) => cid)));
+    });
+  }, [student?.enrollments, batchReloadKey]);
 
   const setField = (f) => (e) => setForm((p) => ({ ...p, [f]: e.target.value }));
 
@@ -290,6 +300,13 @@ const StudentDetail = () => {
               Moving a student to another batch changes which batch-scoped
               assignments, materials and recordings they see.
             </p>
+            {batchesFailedFor.size > 0 && (
+              <LoadFailedNotice
+                what="the batch list"
+                onRetry={() => setBatchReloadKey((k) => k + 1)}
+                className="lfn--inline"
+              />
+            )}
             {student.enrollments?.length ? (
               <table className="stu-table">
                 <thead>
@@ -304,6 +321,7 @@ const StudentDetail = () => {
                 <tbody>
                   {student.enrollments.map((e) => {
                     const batches = batchesByCourse[e.course_id] || [];
+                    const batchesFailed = batchesFailedFor.has(e.course_id);
                     return (
                       <tr key={e.id}>
                         <td>
@@ -322,7 +340,11 @@ const StudentDetail = () => {
                             className="stu-batch-select"
                             value={e.batch_id || ""}
                             onChange={(ev) => changeBatch(e, ev.target.value)}
+                            disabled={batchesFailed}
                           >
+                            {batchesFailed && e.batch_id && (
+                              <option value={e.batch_id}>Batch unknown — list didn’t load</option>
+                            )}
                             <option value="">Course-wide (no batch)</option>
                             {batches.map((b) => (
                               <option

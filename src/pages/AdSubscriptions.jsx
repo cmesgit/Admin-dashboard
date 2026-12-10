@@ -17,6 +17,7 @@ import {
   approveAdSubscription,
   rejectAdSubscription,
 } from "../api/admin";
+import LoadFailedNotice, { loadFailed } from "../components/LoadFailedNotice";
 
 const fmtDate = (iso) => {
   if (!iso) return "—";
@@ -32,10 +33,19 @@ const AdSubscriptions = () => {
   const [reason, setReason]   = useState("");
   const [err, setErr]         = useState("");
   const [msg, setMsg]         = useState("");
+  // getAdSubscriptions is safe()-wrapped, so the catch below never fires on
+  // an outage: it returns [] tagged __failed, which read as "0 awaiting
+  // review" / "No subscriptions awaiting review." — a false empty queue of
+  // payments waiting on an admin.
+  const [loadFailedFlag, setLoadFailedFlag] = useState(false);
 
   const load = async () => {
     setLoading(true); setErr("");
-    try { setRows(await getAdSubscriptions()); }
+    try {
+      const data = await getAdSubscriptions();
+      setLoadFailedFlag(loadFailed(data));
+      setRows(data);
+    }
     catch { setErr("Failed to load subscriptions."); }
     finally { setLoading(false); }
   };
@@ -72,14 +82,18 @@ const AdSubscriptions = () => {
       {msg && <div style={{ color: "#16a34a", margin: "0 0 12px" }}>{msg}</div>}
       {err && <div style={{ color: "#dc2626", margin: "0 0 12px" }}>{err}</div>}
 
+      {loadFailedFlag && <LoadFailedNotice what="ad subscriptions" onRetry={load} />}
+
       <div className="dashboard-card adm-table-card">
         <div className="adm-count">
-          {rows.length} awaiting review
+          {loadFailedFlag ? "—" : rows.length} awaiting review
         </div>
         {loading ? (
           <div className="dashboard-loading">Loading...</div>
         ) : rows.length === 0 ? (
-          <div className="dashboard-loading">No subscriptions awaiting review.</div>
+          <div className="dashboard-loading">
+            {loadFailedFlag ? "Subscriptions didn’t load." : "No subscriptions awaiting review."}
+          </div>
         ) : (
           <table className="adm-table adm-table--wide">
             <thead>

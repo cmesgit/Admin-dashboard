@@ -9,6 +9,7 @@
 import { useEffect, useState } from "react";
 import { getSkillCourses, reviewSkillCourse } from "../api/admin";
 import { errText } from "../utils/errText";
+import LoadFailedNotice, { loadFailed } from "../components/LoadFailedNotice";
 
 const formatRupees = (paise) => (paise ? `₹${(paise / 100).toLocaleString("en-IN")}` : "Free");
 
@@ -19,10 +20,14 @@ const SkillCourses = () => {
   const [busyId, setBusyId] = useState(null);
   const [err, setErr] = useState("");
   const [msg, setMsg] = useState("");
+  // getSkillCourses is safe()-wrapped, so it never throws on an outage: it
+  // returns [] tagged __failed, which used to read "0 courses" / "No courses
+  // with status …" — an empty review queue that wasn't.
+  const [failed, setFailed] = useState(false);
 
   const load = async () => {
     setLoading(true); setErr("");
-    try { setCourses(await getSkillCourses({ status })); }
+    try { const c = await getSkillCourses({ status }); setFailed(loadFailed(c)); setCourses(c); }
     catch { setErr("Failed to load courses."); }
     finally { setLoading(false); }
   };
@@ -61,12 +66,14 @@ const SkillCourses = () => {
       {msg && <div style={{ color: "#16a34a", marginBottom: 10 }}>{msg}</div>}
       {err && <div style={{ color: "#dc2626", marginBottom: 10 }}>{err}</div>}
 
+      {failed && <LoadFailedNotice what="skill courses" onRetry={load} />}
+
       <div className="dashboard-card adm-table-card">
-        <div className="adm-count">{courses.length} course{courses.length !== 1 ? "s" : ""}</div>
+        {!failed && <div className="adm-count">{courses.length} course{courses.length !== 1 ? "s" : ""}</div>}
         {loading ? (
           <div className="dashboard-loading">Loading...</div>
         ) : courses.length === 0 ? (
-          <div className="dashboard-loading">No courses with status "{status}".</div>
+          <div className="dashboard-loading">{failed ? "Courses didn’t load." : `No courses with status "${status}".`}</div>
         ) : (
           <table className="adm-table adm-table--wide">
             <thead>

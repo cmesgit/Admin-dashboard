@@ -31,6 +31,7 @@ import {
 import "../css/ConfirmModal.css";
 import "../css/MediaLibrary.css";
 import ConfirmModal from "./ConfirmModal";
+import LoadFailedNotice, { loadFailed } from "./LoadFailedNotice";
 
 // Draw the chosen pixel region of an image onto an offscreen canvas and hand
 // back a Blob. `crossOrigin="anonymous"` is set defensively: uploaded images
@@ -105,6 +106,11 @@ const MediaLibraryModal = ({ onInsert, onClose }) => {
   const [page, setPage] = useState(1);
   const [listData, setListData] = useState({ count: 0, next: null, previous: null, results: [] });
   const [listLoading, setListLoading] = useState(false);
+  // listContentImages is safe()-wrapped: an outage returns an empty page
+  // tagged __failed, which read as "No images found. · 0 images" — as if the
+  // library were empty rather than unreachable.
+  const [listFailed, setListFailed] = useState(false);
+  const [listKey, setListKey] = useState(0);
   // Delete confirmation for a library thumbnail — { item } while open, plus
   // an `error` field if the delete call itself fails (same shape/idiom this
   // app's other confirm-then-delete screens use, e.g. Faqs.jsx).
@@ -140,7 +146,7 @@ const MediaLibraryModal = ({ onInsert, onClose }) => {
     setListLoading(true);
     listContentImages({ q: debouncedQuery || undefined, page })
       .then((data) => {
-        if (!cancelled) setListData(data);
+        if (!cancelled) { setListFailed(loadFailed(data)); setListData(data); }
       })
       .finally(() => {
         if (!cancelled) setListLoading(false);
@@ -148,7 +154,7 @@ const MediaLibraryModal = ({ onInsert, onClose }) => {
     return () => {
       cancelled = true;
     };
-  }, [step, tab, debouncedQuery, page]);
+  }, [step, tab, debouncedQuery, page, listKey]);
 
   // Removes a library row outright — unlike everything else in this modal,
   // this doesn't just stop referencing an image, it deletes the underlying
@@ -384,6 +390,12 @@ const MediaLibraryModal = ({ onInsert, onClose }) => {
                   <div className="media-lib-grid-empty">
                     <Loader2 size={20} className="media-lib-spin" /> Loading…
                   </div>
+                ) : listFailed ? (
+                  <LoadFailedNotice
+                    className="lfn--inline"
+                    what="the image library"
+                    onRetry={() => setListKey((k) => k + 1)}
+                  />
                 ) : listData.results.length === 0 ? (
                   <div className="media-lib-grid-empty">No images found.</div>
                 ) : (
@@ -425,8 +437,14 @@ const MediaLibraryModal = ({ onInsert, onClose }) => {
                     Prev
                   </button>
                   <span>
-                    Page {page} of {totalPages} · {listData.count} image
-                    {listData.count === 1 ? "" : "s"}
+                    {listFailed ? (
+                      "Images didn’t load"
+                    ) : (
+                      <>
+                        Page {page} of {totalPages} · {listData.count} image
+                        {listData.count === 1 ? "" : "s"}
+                      </>
+                    )}
                   </span>
                   <button
                     type="button"

@@ -18,6 +18,7 @@ import {
   getSkillSessions,
 } from "../api/admin";
 import { getLiveNow } from "../api/livestream";
+import LoadFailedNotice, { loadFailed } from "../components/LoadFailedNotice";
 import "../css/Overview.css";
 
 const cardDefs = [
@@ -49,11 +50,23 @@ const Overview = () => {
   const [queue, setQueue] = useState(null);   // needs-attention counts
   const [recent, setRecent] = useState([]);   // recent sessions
   const [liveNow, setLiveNow] = useState([]); // live streams right now
+  // Each panel fails on its own. getLiveNow / getAdSubscriptions /
+  // getSkillSessions are safe()-wrapped (a failure comes back as an empty
+  // fallback tagged __failed); getApprovals / getEnrollmentRequests throw.
+  // Either way a failed source must read as "didn't load", never as 0 /
+  // "nothing live" / "no sessions yet".
+  const [liveFailed, setLiveFailed] = useState(false);
+  const [recentFailed, setRecentFailed] = useState(false);
+  const [panelsKey, setPanelsKey] = useState(0);
 
   useEffect(() => {
     getStats().then(setStats).catch(() => setStats(null)).finally(() => setLoading(false));
+  }, []);
 
-    getLiveNow().then((d) => setLiveNow(d.data || [])).catch(() => setLiveNow([]));
+  useEffect(() => {
+    getLiveNow()
+      .then((d) => { setLiveFailed(loadFailed(d)); setLiveNow(d.data || []); })
+      .catch(() => { setLiveFailed(true); setLiveNow([]); });
 
     // "What needs action" + recent activity — composed from existing endpoints,
     // each guarded so one failure never blanks the dashboard.
@@ -63,22 +76,27 @@ const Overview = () => {
       getEnrollmentRequests(),
       getSkillSessions(),
     ]).then(([appr, adSubs, enr, sess]) => {
-      const v = (r) => (r.status === "fulfilled" ? r.value : []);
+      const failed = (r) => r.status !== "fulfilled" || loadFailed(r.value);
+      // null = didn't load; rendered as "—" and kept out of "All clear".
+      const n = (r) => (failed(r) ? null : len(r.value));
       setQueue({
-        approvals:    len(v(appr)),
-        adSubs:       len(v(adSubs)),
-        enrollments:  len(v(enr)),
+        approvals:    n(appr),
+        adSubs:       n(adSubs),
+        enrollments:  n(enr),
       });
-      const s = v(sess);
-      setRecent((s.sessions || []).slice(0, 6));
+      setRecentFailed(failed(sess));
+      setRecent(failed(sess) ? [] : (sess.value.sessions || []).slice(0, 6));
     });
-  }, []);
+  }, [panelsKey]);
+
+  const retryPanels = () => { setQueue(null); setPanelsKey((k) => k + 1); };
 
   const attention = queue ? [
     { label: "Teacher approvals",   n: queue.approvals,   to: "/approvals" },
     { label: "Ad subscriptions",    n: queue.adSubs,      to: "/ad-subscriptions" },
     { label: "Enrollment requests", n: queue.enrollments, to: "/enrollment-requests" },
   ] : [];
+  const attentionFailed = attention.filter((a) => a.n === null);
 
   return (
     <div className="dashboard-wrapper">
@@ -104,9 +122,16 @@ const Overview = () => {
         {/* Needs attention queue */}
         <div className="dashboard-card" style={{ alignItems: "stretch", textAlign: "left" }}>
           <h3 style={{ marginTop: 0 }}>Needs attention</h3>
+          {attentionFailed.length > 0 && (
+            <LoadFailedNotice
+              className="lfn--inline"
+              what={attentionFailed.map((a) => a.label.toLowerCase()).join(", ")}
+              onRetry={retryPanels}
+            />
+          )}
           {!queue ? (
             <p>Loading…</p>
-          ) : attention.every((a) => a.n === 0) ? (
+          ) : attentionFailed.length === 0 && attention.every((a) => a.n === 0) ? (
             <p>All clear — nothing waiting for review.</p>
           ) : (
             <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 4 }}>
@@ -117,7 +142,7 @@ const Overview = () => {
                            background: a.n > 0 ? "#fff7ed" : "#f8fafc",
                            border: `1px solid ${a.n > 0 ? "#fed7aa" : "#eef0f3"}`, color: "#1f2937" }}>
                   <span>{a.label}</span>
-                  <span style={{ fontWeight: 800, color: a.n > 0 ? "#b45309" : "#9ca3af" }}>{a.n}</span>
+                  <span style={{ fontWeight: 800, color: a.n > 0 ? "#b45309" : "#9ca3af" }}>{a.n ?? "—"}</span>
                 </Link>
               ))}
             </div>
@@ -152,7 +177,9 @@ const Overview = () => {
             All streams →
           </Link>
         </div>
-        {liveNow.length === 0 ? (
+        {liveFailed ? (
+          <LoadFailedNotice className="lfn--inline" what="live classes" onRetry={retryPanels} />
+        ) : liveNow.length === 0 ? (
           <p style={{ color: "#6b7280", margin: 0 }}>No classes are live right now.</p>
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
@@ -191,7 +218,9 @@ const Overview = () => {
             View all →
           </Link>
         </div>
-        {recent.length === 0 ? (
+        {recentFailed ? (
+          <LoadFailedNotice className="lfn--inline" what="recent sessions" onRetry={retryPanels} />
+        ) : recent.length === 0 ? (
           <p className="ud-empty" style={{ color: "#6b7280" }}>No sessions yet.</p>
         ) : (
           <table className="adm-table adm-table--wide">

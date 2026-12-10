@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { getModerationOverview } from "../api/admin";
 import { getChatModerationOverview } from "../api/admin_communication";
+import LoadFailedNotice, { loadFailed } from "../components/LoadFailedNotice";
 import "../css/NewScreens.css";
 
 const RANGES = [
@@ -36,15 +37,20 @@ const ModeratorActivity = () => {
   const [loading, setLoading] = useState(true);
   const [range, setRange] = useState("7d");
   const [scope, setScope] = useState("forum");
+  // Forum's loader is safe()-wrapped (outage = empty fallback tagged
+  // __failed); Chat's throws. Either way the empty shape used to render as
+  // "No moderator actions in this period." — a false all-quiet.
+  const [failed, setFailed] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     setLoading(true);
     const load = SCOPES.find((s) => s.key === scope).load;
     load(range)
-      .then(setData)
-      .catch(() => setData({ kpis: [], moderators: [], breakdown: [], queues: [] }))
+      .then((d) => { setFailed(loadFailed(d)); setData(d); })
+      .catch(() => { setFailed(true); setData({ kpis: [], moderators: [], breakdown: [], queues: [] }); })
       .finally(() => setLoading(false));
-  }, [range, scope]);
+  }, [range, scope, reloadKey]);
 
   const maxBreak = Math.max(1, ...data.breakdown.map((b) => b.count));
 
@@ -63,6 +69,13 @@ const ModeratorActivity = () => {
         </div>
       </div>
 
+      {failed && (
+        <LoadFailedNotice
+          what={`${scope} moderation activity`}
+          onRetry={() => setReloadKey((k) => k + 1)}
+        />
+      )}
+
       <div className="ns-kpi-row">
         {(data.kpis || []).map((k) => (
           <div key={k.key} className="ns-kpi">
@@ -74,7 +87,7 @@ const ModeratorActivity = () => {
 
       {loading ? (
         <div className="dashboard-loading">Loading…</div>
-      ) : (
+      ) : failed ? null : (
         <>
           {/* Queues — amber when they have items */}
           <div className="ns-queue-row">
