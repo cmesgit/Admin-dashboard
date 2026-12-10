@@ -22,6 +22,7 @@ import {
 } from "../api/admin";
 import StatusBadge from "../components/StatusBadge";
 import Toast from "../components/Toast";
+import LoadFailedNotice, { loadFailed } from "../components/LoadFailedNotice";
 import "../css/Users.css";
 import "../css/Students.css";
 
@@ -63,6 +64,16 @@ const Students = () => {
      batch only ever belongs to one course) */
   const [courses, setCourses] = useState([]);
   const [courseBatches, setCourseBatches] = useState([]);
+  // Both pickers are safe()-wrapped and fall back to [] on an outage; only
+  // __failed tells that apart from "no courses" / "this course has no
+  // batches". A failed batch list must also block bulk placement, or the only
+  // option left — "Course-wide (no batch)" — would detach the selection.
+  const [coursesFailed, setCoursesFailed] = useState(false);
+  const [batchesFailed, setBatchesFailed] = useState(false);
+  const [pickerReloadKey, setPickerReloadKey] = useState(0);
+  // getStudents is NOT safe()-wrapped; its catch used to only log, so an
+  // outage rendered as "No enrolled students match this filter".
+  const [studentsFailed, setStudentsFailed] = useState(false);
 
   /* bulk placement */
   const [selected, setSelected] = useState(() => new Set());
@@ -81,17 +92,26 @@ const Students = () => {
   useEffect(() => () => clearTimeout(toastTimer.current), []);
 
   useEffect(() => {
-    getAcademicCourses().then((c) => setCourses(Array.isArray(c) ? c : []));
-  }, []);
+    getAcademicCourses().then((c) => {
+      setCoursesFailed(loadFailed(c));
+      setCourses(Array.isArray(c) ? c : []);
+    });
+  }, [pickerReloadKey]);
 
   useEffect(() => {
     if (!courseFilter) {
       setCourseBatches([]);
+      setBatchesFailed(false);
       setBatchFilter("");
       return;
     }
-    getCourseBatches(courseFilter).then((b) => setCourseBatches(b || []));
-  }, [courseFilter]);
+    getCourseBatches(courseFilter).then((b) => {
+      setBatchesFailed(loadFailed(b));
+      setCourseBatches(b || []);
+    });
+  }, [courseFilter, pickerReloadKey]);
+
+  const retryPickers = () => setPickerReloadKey((k) => k + 1);
 
   const fetchStudents = async (currentPage, currentSearch) => {
     setLoading(true);
@@ -111,11 +131,15 @@ const Students = () => {
       if (noBatchFilter) params.no_batch = noBatchFilter;
 
       const data = await getStudents(params);
+      setStudentsFailed(false);
       setStudents(data.results || []);
       setTotalCount(data.count || 0);
       setSelected(new Set()); // selection is per result set, never carried over
     } catch (e) {
       console.error(e);
+      setStudentsFailed(true);
+      setStudents([]);
+      setTotalCount(0);
     } finally {
       setLoading(false);
     }
@@ -323,6 +347,9 @@ const Students = () => {
         </select>
       </div>
 
+      {coursesFailed && <LoadFailedNotice what="the course list" onRetry={retryPickers} className="lfn--inline" />}
+      {batchesFailed && <LoadFailedNotice what="this course’s batches" onRetry={retryPickers} className="lfn--inline" />}
+
       {err && <div className="stu-err">{err}</div>}
 
       {/* Bulk placement bar — only meaningful scoped to one course */}
@@ -343,7 +370,7 @@ const Students = () => {
             className="stu-batch-select"
             value={bulkBatch}
             onChange={(e) => setBulkBatch(e.target.value)}
-            disabled={selected.size === 0}
+            disabled={selected.size === 0 || batchesFailed}
           >
             <option value="">Course-wide (no batch)</option>
             {courseBatches.map((b) => (
@@ -355,7 +382,7 @@ const Students = () => {
           <button
             className="stu-btn stu-btn--primary stu-btn--sm"
             onClick={applyBulk}
-            disabled={selected.size === 0 || bulkBusy}
+            disabled={selected.size === 0 || bulkBusy || batchesFailed}
           >
             {bulkBusy ? "Placing..." : "Assign batch"}
           </button>
@@ -371,9 +398,13 @@ const Students = () => {
         </div>
       )}
 
+      {studentsFailed && <LoadFailedNotice what="students" onRetry={() => fetchStudents(page, search)} />}
+
       <div className="dashboard-card adm-table-card">
         {loading ? (
           <div className="dashboard-loading">Loading students...</div>
+        ) : studentsFailed ? (
+          <div className="users-empty">Students didn’t load.</div>
         ) : students.length === 0 ? (
           <div className="users-empty">
             {enrolledFilter === "" ? (

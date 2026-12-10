@@ -3,6 +3,7 @@
 // /dashboard/admin/analytics/?range=&metric=
 import { useEffect, useState } from "react";
 import { getAnalytics } from "../api/admin";
+import LoadFailedNotice, { loadFailed } from "../components/LoadFailedNotice";
 import "../css/NewScreens.css";
 
 const RANGES = [
@@ -51,14 +52,19 @@ const Analytics = () => {
   const [loading, setLoading] = useState(true);
   const [range, setRange] = useState("30d");
   const [metric, setMetric] = useState("enrollments");
+  // getAnalytics is safe()-wrapped: an outage returns {kpis:[],series:[],
+  // breakdowns:[]} tagged __failed, which rendered as "No series data." /
+  // "No breakdown available." — i.e. as a quiet period, not a failure.
+  const [failed, setFailed] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     setLoading(true);
     getAnalytics({ range, metric })
-      .then(setData)
-      .catch(() => setData({ kpis: [], series: [], breakdowns: [] }))
+      .then((d) => { setFailed(loadFailed(d)); setData(d); })
+      .catch(() => { setFailed(true); setData({ kpis: [], series: [], breakdowns: [] }); })
       .finally(() => setLoading(false));
-  }, [range, metric]);
+  }, [range, metric, reloadKey]);
 
   const isRevenue = metric === "revenue";
 
@@ -72,6 +78,8 @@ const Analytics = () => {
           ))}
         </div>
       </div>
+
+      {failed && <LoadFailedNotice what="analytics" onRetry={() => setReloadKey((k) => k + 1)} />}
 
       <div className="ns-kpi-row">
         {(data.kpis || []).map((k) => (
@@ -90,7 +98,7 @@ const Analytics = () => {
 
       {loading ? (
         <div className="dashboard-loading">Loading…</div>
-      ) : (
+      ) : failed ? null : (
         <div className="ns-two-col">
           <div className="dashboard-card" style={{ textAlign: "left" }}>
             <h3 style={{ marginTop: 0, textTransform: "capitalize" }}>{metric} · last {range}</h3>

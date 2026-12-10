@@ -3,6 +3,7 @@ import {
   getAdminSkillCategories, createSkillCategory, updateSkillCategory, deleteSkillCategory,
 } from "../../api/admin";
 import ConfirmModal from "../../components/ConfirmModal";
+import LoadFailedNotice, { loadFailed } from "../../components/LoadFailedNotice";
 import ImageUploadField from "../../components/ImageUploadField";
 import { errText } from "../../utils/errText";
 import { buildBody } from "../../utils/buildBody";
@@ -102,12 +103,17 @@ const Categories = ({ onAction }) => {
   const [confirm, setConfirm] = useState(null);
   const [busy, setBusy] = useState(false);
   const [formError, setFormError] = useState("");
+  // getAdminSkillCategories is safe()-wrapped: an outage returns [] tagged
+  // __failed, which used to read "0 categories" / "No categories yet." — an
+  // invitation to recreate categories that already exist.
+  const [failed, setFailed] = useState(false);
 
   const notify = (msg) => onAction && onAction(msg);
 
   const load = async () => {
     setLoading(true);
     const d = await getAdminSkillCategories();
+    setFailed(loadFailed(d));
     setRows(Array.isArray(d) ? d : d.results || []);
     setLoading(false);
   };
@@ -152,8 +158,9 @@ const Categories = ({ onAction }) => {
 
   return (
     <div>
+      {failed && <LoadFailedNotice what="skill categories" onRetry={load} />}
       <div className="cms-toolbar">
-        <div className="courses-count" style={{ padding: 0 }}>{rows.length} categor{rows.length !== 1 ? "ies" : "y"}</div>
+        {!failed && <div className="courses-count" style={{ padding: 0 }}>{rows.length} categor{rows.length !== 1 ? "ies" : "y"}</div>}
         <div className="cms-toolbar-spacer" />
         <button className="cm-add-btn" onClick={() => { setFormError(""); setModal({ mode: "create", initial: {} }); }}>
           + New Category
@@ -164,7 +171,7 @@ const Categories = ({ onAction }) => {
         {loading ? (
           <div className="dashboard-loading">Loading…</div>
         ) : rows.length === 0 ? (
-          <div className="dashboard-loading">No categories yet.</div>
+          <div className="dashboard-loading">{failed ? "Categories didn’t load." : "No categories yet."}</div>
         ) : (
           <table className="courses-table">
             <thead>

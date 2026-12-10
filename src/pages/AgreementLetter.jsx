@@ -19,6 +19,7 @@ import {
   publishAgreement, discardAgreementDraft,
 } from "../api/admin";
 import ConfirmModal from "../components/ConfirmModal";
+import LoadFailedNotice, { loadFailed } from "../components/LoadFailedNotice";
 import renderMarkdown from "../utils/miniMarkdown";
 import { buildBody } from "../utils/buildBody";
 import "../css/Approvals.css"; // reuse .ap-modal
@@ -49,6 +50,9 @@ const AgreementLetter = () => {
   const [hasDraft, setHasDraft] = useState(false);
   const [publishing, setPublishing] = useState(false);
   const [versions, setVersions] = useState([]);
+  // getAgreementVersions is safe()-wrapped: an outage returns [], which read
+  // as "No versions yet — save to create v1". Only __failed tells them apart.
+  const [versionsFailed, setVersionsFailed] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState("");
@@ -116,12 +120,21 @@ const AgreementLetter = () => {
           : null,
       );
       setDocFile(null);
-      setVersions(await getAgreementVersions(KEY));
+      await loadVersions();
     } catch {
       setErr("Failed to load the agreement.");
+      setVersionsFailed(true); // never reached the history call — unknown, not empty
     } finally { setLoading(false); }
   };
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- mount-only load
   useEffect(() => { loadAll(); }, []);
+
+  // Retry reloads ONLY the history — loadAll would overwrite unsaved edits.
+  const loadVersions = async () => {
+    const v = await getAgreementVersions(KEY);
+    setVersionsFailed(loadFailed(v));
+    setVersions(v);
+  };
 
   const save = async () => {
     setSaving(true); setMsg(""); setErr("");
@@ -362,7 +375,9 @@ const AgreementLetter = () => {
         {/* Version history */}
         <div className="dashboard-card" style={{ alignItems: "stretch", textAlign: "left" }}>
           <h3 style={{ marginTop: 0 }}>Version history</h3>
-          {versions.length === 0 ? (
+          {versionsFailed ? (
+            <LoadFailedNotice what="the version history" onRetry={loadVersions} className="lfn--inline" />
+          ) : versions.length === 0 ? (
             <p style={{ color: "#6b7280" }}>No versions yet — save to create v1.</p>
           ) : (
             <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>

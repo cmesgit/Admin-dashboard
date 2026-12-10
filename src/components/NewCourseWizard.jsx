@@ -8,6 +8,7 @@ import {
   createBatch,
 } from "../api/admin";
 import { errText } from "../utils/errText";
+import LoadFailedNotice, { loadFailed } from "./LoadFailedNotice";
 import "../css/NewCourseWizard.css";
 
 /*
@@ -84,9 +85,16 @@ const NewCourseWizard = ({ onClose, onCreated }) => {
   const [batch, setBatch] = useState({ name: "", code: "", year: "", capacity: "" });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  // Both helpers are safe()-wrapped and fall back to [] on an outage; the
+  // __failed flag is the only way to tell that from "no boards exist", which
+  // the empty picker would otherwise claim.
+  const [boardsFailed, setBoardsFailed] = useState(false);
+  const [categoriesFailed, setCategoriesFailed] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     getBoards().then((b) => {
+      setBoardsFailed(loadFailed(b));
       const rows = b || [];
       setBoards(rows);
       // Prefer an active board. The list is ordered by (board_type, name) and
@@ -97,13 +105,16 @@ const NewCourseWizard = ({ onClose, onCreated }) => {
       if (preferred) setCourse((c) => ({ ...c, board_id: String(preferred.id) }));
     });
     getCourseCategories().then((cats) => {
+      setCategoriesFailed(loadFailed(cats));
       const competitive = (cats || []).filter((c) => c.group === "competitive");
       setCompetitiveCategories(competitive);
       if (competitive.length) {
         setCourse((c) => ({ ...c, category_id: String(competitive[0].id) }));
       }
     });
-  }, []);
+  }, [reloadKey]);
+
+  const retryOptions = () => setReloadKey((k) => k + 1);
 
   const boardGroups = useMemo(() => groupBoards(boards), [boards]);
 
@@ -215,11 +226,21 @@ const NewCourseWizard = ({ onClose, onCreated }) => {
                   Competitive / Coaching
                 </label>
               </div>
+              {courseType === "board" && boardsFailed && (
+                <LoadFailedNotice what="the board list" onRetry={retryOptions} className="lfn--inline" />
+              )}
+              {courseType === "competitive" && categoriesFailed && (
+                <LoadFailedNotice what="the exam categories" onRetry={retryOptions} className="lfn--inline" />
+              )}
               {courseType === "board" ? (
                 <label className="ncw-field">
                   <span>Board</span>
                   <select value={course.board_id} onChange={(e) => setC("board_id", e.target.value)}>
-                    {boards.length === 0 && <option value="">No boards — create one in Courses first</option>}
+                    {boards.length === 0 && (
+                      <option value="">
+                        {boardsFailed ? "Boards didn’t load" : "No boards — create one in Courses first"}
+                      </option>
+                    )}
                     {boardGroups.map((g) => (
                       <optgroup key={g.label} label={g.label}>
                         {g.items.map((b) => (
@@ -237,7 +258,11 @@ const NewCourseWizard = ({ onClose, onCreated }) => {
                   <span>Exam category</span>
                   <select value={course.category_id} onChange={(e) => setC("category_id", e.target.value)}>
                     {competitiveCategories.length === 0 && (
-                      <option value="">No competitive categories — add one in Content → Categories first</option>
+                      <option value="">
+                        {categoriesFailed
+                          ? "Categories didn’t load"
+                          : "No competitive categories — add one in Content → Categories first"}
+                      </option>
                     )}
                     {competitiveCategories.map((cat) => (
                       <option key={cat.id} value={cat.id}>
