@@ -225,9 +225,10 @@ export default function VerificationAdmin() {
         <div className="vfa-blank">
           <h2>Community verification is not switched on</h2>
           <p>
-            Turn on <strong>Explore verification</strong> in Settings, then log
-            out and back in. This screen and the Verify page appear once it is
-            on.
+            Turn on <strong>Explore community verification</strong> under{" "}
+            <Link to="/public-site">Public Site</Link> (called Website switches
+            in the new admin layout), then reload this page. This screen and
+            the Verify page on Explore appear once it is on.
           </p>
           <p className="vfa-aside">
             If it is already on, this screen needs a superuser or an active
