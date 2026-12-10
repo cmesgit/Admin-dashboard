@@ -169,6 +169,14 @@
 }
 .cms-toolbar-spacer { flex: 1; }
 
+/* The list's own row count, beside the search box. New code, so it resolves
+   through the --admin-* tokens rather than the literal hexes around it. */
+.cms-list-count {
+  font-size: 0.8rem;
+  color: var(--admin-body-soft);
+  white-space: nowrap;
+}
+
 /* ── Tag chip input (Blog tags, Current Affairs tags, Showcase categories) ── */
 .tag-chip-input {
   display: flex;
