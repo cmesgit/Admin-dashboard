@@ -1,6 +1,6 @@
 // src/pages/PublicSiteSettings.jsx
 //
-// The three GlobalSettings flags that gate PUBLIC, logged-out pages on the
+// The four GlobalSettings flags that gate PUBLIC, logged-out pages on the
 // marketing site. Talks to GET/PATCH /admin/settings/ (backend:
 // global_settings.AdminGlobalSettingsView).
 //
@@ -15,7 +15,7 @@
 // and `live_ticker_enabled` were togglable only through Django admin or a
 // direct PATCH, which is why they were easy to forget.
 //
-// Why these three and not every flag: these are the ones served anonymously
+// Why these four and not every flag: these are the ones served anonymously
 // by /api/public-config/, whose server-side allowlist is the authority. A
 // flag that is NOT on that allowlist cannot gate a logged-out page, so it
 // does not belong here. Keep this list and PublicConfigView.PUBLIC_FLAGS in
@@ -65,6 +65,26 @@ const FLAGS = [
       "homepage hero and band, courses rail, footer, student dashboard rail " +
       "and the login/signup screens. The older announcement strip is " +
       "unaffected.",
+  },
+  {
+    // Before this entry, the admin Verification page said "turn it on in
+    // Settings" while no settings screen had the switch: it could only be
+    // changed from a server shell or a hand-written PATCH.
+    key: "explore_verification_enabled",
+    label: "Explore community verification",
+    path: "/explore/verify",
+    help:
+      "Library uploads get an Unverified / Verified badge, the Explore " +
+      "toolbar gets a Verify page, teachers become reviewers in the subjects " +
+      "they teach, and new uploads invite reviewers by notification and " +
+      "email. Uploads still go live straight away. While OFF, badges and the " +
+      "Verify page disappear and the background jobs do nothing; reviews " +
+      "already given are kept.",
+    caution:
+      "Turning this on sends review invitations (in-app and email) to " +
+      "teachers whenever something is uploaded, so tell them first. Every " +
+      "document already in the library shows “Unverified · 0 of 3” at once. " +
+      "Rules and reviewers are managed on the Verification page.",
   },
 ];
 
@@ -183,7 +203,7 @@ export default function PublicSiteSettings() {
       </div>
 
       <p style={{ fontSize: 12.5, opacity: 0.7, marginTop: 14, maxWidth: 720 }}>
-        These three are served anonymously by <code>/api/public-config/</code>.
+        These four are served anonymously by <code>/api/public-config/</code>.
         Anything not on that endpoint’s allowlist cannot gate a logged-out page.
       </p>
     </div>
